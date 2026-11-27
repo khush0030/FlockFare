@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FlockFare — Alert Templates · Web Push, Email, Telegram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ──────────────────────────────────────────────── */
+:root{
+  --ink:#0B0B0F;--ink-soft:#1A1A22;--cream:#F6F3EC;--paper:#FFFFFF;
+  --violet:#6D28FF;--violet-tint:#EFE6FF;
+  --lime:#D8FF3C;--lime-tint:#F3FFC7;
+  --coral:#FF4E64;--coral-tint:#FFE5ED;
+  --sun:#FFD166;--sun-tint:#FFF6D6;
+  --success:#00B775;
+  --g50:#FAFAF6;--g100:#F1F1EC;--g200:#E2E2DD;
+  --g300:#C9C9C4;--g400:#9C9C98;--g500:#6A6A67;--g600:#4A4A48;
+  --brut:6px 6px 0 var(--ink);--brut-sm:3px 3px 0 var(--ink);--brut-lg:10px 10px 0 var(--ink);
+  --ease:cubic-bezier(.2,.8,.2,1);--ease-s:cubic-bezier(.34,1.56,.64,1);
+  --fd:'Bricolage Grotesque',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--g50);color:var(--ink);-webkit-font-smoothing:antialiased;}
+button{cursor:pointer;font-family:inherit;border:none;background:none;}
+a{text-decoration:none;color:inherit;}
+
+/* ── NAV ─────────────────────────────────────────────────── */
+nav{position:sticky;top:0;z-index:200;background:var(--ink);border-bottom:4px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;}
+.nav-logo{font-family:var(--fd);font-weight:900;font-size:22px;color:var(--cream);letter-spacing:-.03em;}
+.nav-logo span{color:var(--lime);}
+.nav-eyebrow{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--lime);}
+
+/* ── PAGE HEADER ─────────────────────────────────────────── */
+.page-header{background:var(--ink);border-bottom:4px solid var(--lime);padding:32px 40px;}
+.page-header-inner{max-width:1360px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.page-eyebrow{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--lime);margin-bottom:8px;}
+.page-title{font-family:var(--fd);font-weight:900;font-size:clamp(2rem,3.5vw,2.8rem);letter-spacing:-.04em;color:var(--cream);line-height:1.04;}
+.page-sub{font-size:14px;color:rgba(246,243,236,.45);margin-top:6px;line-height:1.6;max-width:520px;}
+
+/* Deal type switcher */
+.type-switcher{display:flex;gap:8px;flex-wrap:wrap;}
+.type-btn{
+  font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;
+  padding:9px 18px;border-radius:999px;
+  border:2.5px solid rgba(246,243,236,.2);background:transparent;color:rgba(246,243,236,.5);
+  cursor:pointer;transition:all .15s;
+}
+.type-btn:hover{border-color:rgba(246,243,236,.5);color:var(--cream);}
+.type-btn.active-common{background:var(--lime);color:var(--ink);border-color:var(--lime);}
+.type-btn.active-rare{background:var(--coral);color:#fff;border-color:var(--coral);}
+.type-btn.active-unique{background:var(--violet);color:#fff;border-color:var(--violet);}
+
+/* ── LAYOUT ──────────────────────────────────────────────── */
+.page-body{max-width:1360px;margin:0 auto;padding:32px 40px 80px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:start;}
+@media(max-width:1100px){.page-body{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.page-body{grid-template-columns:1fr;padding:20px;}}
+
+/* ── CHANNEL PANEL ───────────────────────────────────────── */
+.channel-label{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--g500);margin-bottom:14px;
+}
+.channel-label::after{content:'';flex:1;height:2px;background:var(--g200);}
+.channel-icon{width:28px;height:28px;border-radius:8px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--paper);}
+
+/* ── WEB PUSH BROWSER MOCKUP ─────────────────────────────── */
+/* macOS desktop context showing a browser with the push toast */
+.desktop-mockup{
+  background:#1e1e1e;border:4px solid var(--ink);border-radius:16px;
+  box-shadow:var(--brut-lg);overflow:hidden;
+}
+.desktop-menubar{
+  background:#2d2d2d;padding:7px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.menubar-apple{font-size:13px;color:rgba(255,255,255,.6);}
+.menubar-items{display:flex;gap:16px;}
+.menubar-item{font-size:12px;color:rgba(255,255,255,.5);font-family:-apple-system,sans-serif;}
+.menubar-right{display:flex;gap:12px;font-size:11px;color:rgba(255,255,255,.4);font-family:-apple-system,sans-serif;}
+
+/* Browser chrome */
+.browser-chrome{
+  background:#2b2b2b;padding:9px 12px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.browser-dots{display:flex;gap:5px;}
+.bd{width:11px;height:11px;border-radius:50%;}
+.bd.r{background:#ff5f56;}.bd.y{background:#ffbd2e;}.bd.g{background:#27c93f;}
+.browser-urlbar{
+  flex:1;background:rgba(255,255,255,.08);border-radius:6px;
+  padding:5px 12px;font-size:12px;color:rgba(255,255,255,.4);
+  font-family:-apple-system,sans-serif;
+}
+.browser-urlbar .lock{color:var(--lime);margin-right:4px;font-size:10px;}
+
+/* Browser page area — shows the FlockFare deals feed blurred behind */
+.browser-page{
+  background:var(--cream);position:relative;height:340px;overflow:hidden;
+}
+.browser-page-blur{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--cream) 0%, rgba(246,243,236,.7) 100%);
+  /* fake content lines */
+  padding:16px;
+  filter:blur(1px);
+  opacity:.6;
+}
+.fake-nav{height:40px;background:var(--ink);margin:-16px -16px 14px;padding:0 16px;display:flex;align-items:center;}
+.fake-logo{font-family:var(--fd);font-weight:900;font-size:14px;color:var(--cream);}
+.fake-logo span{color:var(--lime);}
+.fake-row{height:10px;background:var(--g200);border-radius:4px;margin-bottom:8px;}
+.fake-card{height:80px;background:var(--paper);border:2px solid var(--g200);border-radius:10px;margin-bottom:8px;}
+
+/* Web push toast — appears bottom-right (macOS / Chrome style) */
+.web-push-toast{
+  position:absolute;
+  bottom:16px;right:14px;
+  width:340px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06);
+  overflow:hidden;
+  animation:toast-slide-in .4s var(--ease-s) .3s both;
+}
+@keyframes toast-slide-in{
+  from{opacity:0;transform:translateY(24px) scale(.95);}
+  to  {opacity:1;transform:translateY(0) scale(1);}
+}
+.wpt-head{
+  padding:12px 14px 8px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+.wpt-site-icon{
+  width:18px;height:18px;border-radius:4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+}
+.wpt-site-name{font-size:12px;font-weight:600;color:#555;font-family:-apple-system,sans-serif;flex:1;}
+.wpt-time{font-size:11px;color:#aaa;font-family:-apple-system,sans-serif;}
+.wpt-close{font-size:16px;color:#bbb;line-height:1;padding:0 2px;cursor:pointer;}
+.wpt-body{padding:12px 14px 14px;display:flex;gap:12px;align-items:flex-start;}
+.wpt-favicon{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  border:2px solid rgba(0,0,0,.06);
+}
+.wpt-text{flex:1;}
+.wpt-title{font-size:13px;font-weight:700;color:#111;font-family:-apple-system,sans-serif;margin-bottom:3px;line-height:1.35;}
+.wpt-msg{font-size:12px;color:#555;font-family:-apple-system,sans-serif;line-height:1.5;}
+.wpt-actions{
+  display:flex;gap:0;border-top:1px solid rgba(0,0,0,.06);
+}
+.wpt-btn{
+  flex:1;padding:10px 8px;text-align:center;
+  font-size:13px;font-weight:600;font-family:-apple-system,sans-serif;
+  color:#007aff;border-right:1px solid rgba(0,0,0,.06);cursor:pointer;
+  transition:background .1s;
+}
+.wpt-btn:last-child{border-right:none;}
+.wpt-btn:hover{background:#f5f5f5;}
+.wpt-btn.primary{font-weight:700;}
+
+/* Windows/Chrome version below the Mac one */
+.win-push-wrap{
+  background:#f0f0f0;border-top:3px solid var(--ink);padding:16px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.win-push-label{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--g500);text-transform:uppercase;margin-bottom:4px;}
+.win-toast{
+  background:#fff;border-radius:8px;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+  overflow:hidden;display:flex;
+  border-left:4px solid transparent;
+}
+.win-toast-bar{width:4px;flex-shrink:0;}
+.win-toast-content{flex:1;padding:12px 12px 12px 10px;display:flex;gap:10px;align-items:flex-start;}
+.win-toast-icon{
+  width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.win-toast-text{flex:1;}
+.win-toast-title{font-size:13px;font-weight:600;color:#111;font-family:-apple-system,sans-serif;margin-bottom:2px;}
+.win-toast-msg{font-size:12px;color:#555;font-family:-apple-system,sans-serif;line-height:1.4;}
+.win-toast-close{font-size:16px;color:#aaa;flex-shrink:0;padding:0 4px;}
+.win-toast-actions{border-top:1px solid #f0f0f0;display:flex;}
+.win-toast-btn{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:600;font-family:-apple-system,sans-serif;color:#0066cc;cursor:pointer;}
+.win-toast-btn:hover{background:#f5f5f5;}
+
+/* ── EMAIL FRAME ─────────────────────────────────────────── */
+.email-frame{
+  background:var(--paper);border:4px solid var(--ink);border-radius:20px;
+  box-shadow:var(--brut-lg);overflow:hidden;
+}
+.email-chrome{background:#f0f0f0;border-bottom:2px solid #d0d0d0;padding:12px 16px;}
+.email-chrome-dots{display:flex;gap:6px;margin-bottom:10px;}
+.ec-dot{width:12px;height:12px;border-radius:50%;}
+.ec-dot.r{background:#ff5f56;}.ec-dot.y{background:#ffbd2e;}.ec-dot.g{background:#27c93f;}
+.email-subject-line{font-family:-apple-system,sans-serif;font-size:13px;color:#333;font-weight:600;}
+.email-meta{font-family:-apple-system,sans-serif;font-size:11px;color:#888;margin-top:3px;}
+.email-body-wrap{background:#f4f4f4;padding:20px 16px;}
+.email-body{max-width:480px;margin:0 auto;background:var(--cream);border:4px solid var(--ink);border-radius:20px;overflow:hidden;}
+
+/* Email banner */
+.em-banner{padding:20px 24px;border-bottom:4px solid var(--ink);}
+.em-route{font-family:var(--fd);font-weight:900;font-size:28px;letter-spacing:-.03em;line-height:1;}
+.em-route .arr{color:var(--violet);margin:0 6px;}
+.em-type-label{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-top:6px;}
+
+/* Email content */
+.em-content{padding:24px;}
+.em-price{font-family:var(--fd);font-weight:900;font-size:52px;letter-spacing:-.04em;line-height:1;color:var(--ink);}
+.em-price .unit{font-size:16px;font-weight:400;color:var(--g500);margin-left:4px;}
+.em-struck{font-family:var(--fm);font-size:13px;color:var(--g400);text-decoration:line-through;margin-top:5px;}
+.em-pct{display:inline-flex;align-items:center;font-family:var(--fm);font-size:13px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-top:8px;}
+.em-meta{font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--g500);margin-top:14px;display:flex;flex-direction:column;gap:5px;}
+.em-meta-row{display:flex;align-items:center;gap:8px;}
+.em-meta-bullet{width:5px;height:5px;border-radius:50%;background:var(--g300);flex-shrink:0;}
+.em-cta{display:block;margin:20px 0 0;text-align:center;padding:15px;border-radius:999px;font-family:var(--fd);font-weight:900;font-size:16px;color:#fff;background:var(--violet);border:4px solid var(--ink);}
+.em-penny{padding:16px 24px;border-top:3px solid var(--g200);display:flex;align-items:center;gap:12px;}
+.em-penny-avatar{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.em-penny-text{font-size:13px;color:var(--g500);line-height:1.55;font-style:italic;}
+.em-footer{background:var(--ink);padding:16px 24px;text-align:center;}
+.em-footer-logo{font-family:var(--fd);font-weight:900;font-size:16px;color:var(--cream);margin-bottom:6px;}
+.em-footer-logo span{color:var(--lime);}
+.em-footer-links{font-family:var(--fm);font-size:10px;color:rgba(246,243,236,.3);line-height:2;letter-spacing:.06em;}
+.em-footer-links a{color:rgba(246,243,236,.4);}
+.em-urgent{display:flex;align-items:center;gap:8px;padding:10px 24px;font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;border-bottom:3px solid var(--ink);}
+.urgent-dot{width:7px;height:7px;border-radius:50%;animation:blink 1s ease-in-out infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.em-facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:16px;}
+.em-fact{padding:10px 12px;border-right:2px solid var(--g200);border-bottom:2px solid var(--g200);}
+.em-fact:nth-child(2n){border-right:none;}
+.em-fact:nth-last-child(-n+2){border-bottom:none;}
+.em-fact-label{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--g500);text-transform:uppercase;margin-bottom:3px;}
+.em-fact-val{font-family:var(--fd);font-weight:700;font-size:13px;}
+.em-fact-val.green{color:var(--success);}
+
+/* ── TELEGRAM FRAME ──────────────────────────────────────── */
+.telegram-frame{
+  background:#212d3b;border:4px solid var(--ink);border-radius:20px;
+  box-shadow:var(--brut-lg);overflow:hidden;
+  max-width:360px;margin:0 auto;
+}
+.tg-header{background:#1e2c3a;padding:14px 16px;border-bottom:2px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;}
+.tg-back{color:rgba(255,255,255,.4);font-size:18px;}
+.tg-channel-info{flex:1;}
+.tg-channel-name{font-size:15px;font-weight:600;color:#fff;font-family:-apple-system,sans-serif;}
+.tg-channel-sub{font-size:12px;color:rgba(255,255,255,.35);font-family:-apple-system,sans-serif;}
+.tg-more{color:rgba(255,255,255,.35);font-size:20px;}
+.tg-chat-bg{background:#1a2332;padding:12px 12px 16px;min-height:420px;}
+.tg-channel-post{display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
+.tg-channel-avatar{width:28px;height:28px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.tg-channel-poster{font-size:12px;font-weight:600;color:var(--lime);font-family:-apple-system,sans-serif;}
+.tg-views{font-size:11px;color:rgba(255,255,255,.2);font-family:-apple-system,sans-serif;margin-left:auto;}
+.tg-msg{background:#1e3a5f;border-radius:16px 16px 16px 4px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.tg-msg-banner{padding:14px 16px 12px;border-bottom:2px solid rgba(255,255,255,.06);}
+.tg-msg-type{font-size:11px;font-weight:700;color:rgba(255,255,255,.45);font-family:-apple-system,sans-serif;letter-spacing:.1em;margin-bottom:4px;}
+.tg-msg-route{font-size:20px;font-weight:700;color:#fff;font-family:-apple-system,sans-serif;line-height:1.1;}
+.tg-msg-route .arr{color:#8ecae6;margin:0 4px;}
+.tg-msg-body{padding:14px 16px;}
+.tg-price{font-size:36px;font-weight:800;color:#fff;font-family:-apple-system,sans-serif;line-height:1;letter-spacing:-.02em;}
+.tg-price-sub{font-size:13px;color:rgba(255,255,255,.35);font-family:-apple-system,sans-serif;margin-top:3px;}
+.tg-struck{font-size:13px;color:rgba(255,255,255,.28);text-decoration:line-through;font-family:-apple-system,sans-serif;}
+.tg-airline{font-size:12px;color:rgba(255,255,255,.45);font-family:-apple-system,sans-serif;margin-top:10px;letter-spacing:.04em;}
+.tg-penny-note{font-size:13px;color:rgba(255,255,255,.35);font-family:-apple-system,sans-serif;font-style:italic;margin-top:10px;border-top:1px solid rgba(255,255,255,.05);padding-top:10px;line-height:1.5;}
+.tg-link-btn{display:block;margin:14px 16px 16px;text-align:center;padding:11px;border-radius:10px;font-size:14px;font-weight:600;color:#fff;background:#2196f3;font-family:-apple-system,sans-serif;cursor:pointer;}
+.tg-msg-time{font-size:10px;color:rgba(255,255,255,.2);font-family:-apple-system,sans-serif;text-align:right;padding:0 12px 10px;}
+
+/* ── SUBJECT LINE SPECIMENS ──────────────────────────────── */
+.specimens-panel{grid-column:1/-1;}
+.spec-card{background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:var(--brut);overflow:hidden;}
+.spec-head{background:var(--ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.spec-head h2{font-family:var(--fd);font-weight:900;font-size:15px;color:var(--cream);}
+.spec-head .ey{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--lime);}
+.spec-list{padding:0;}
+.spec-row{display:flex;align-items:flex-start;gap:16px;padding:16px 20px;border-bottom:2px solid var(--g100);}
+.spec-row:last-child{border-bottom:none;}
+.spec-type{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px;flex-shrink:0;margin-top:2px;white-space:nowrap;}
+.st-common{background:var(--lime-tint);color:var(--ink);}
+.st-rare{background:var(--coral-tint);color:var(--coral);}
+.st-unique{background:var(--violet-tint);color:var(--violet);}
+.st-weekly{background:var(--sun-tint);color:#996a00;}
+.spec-subject{font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;flex:1;}
+.spec-preview{font-size:13px;color:var(--g500);line-height:1.5;flex:1;}
+.spec-from{font-family:var(--fm);font-size:11px;color:var(--g400);flex-shrink:0;letter-spacing:.06em;min-width:80px;text-align:right;}
+
+/* ── WEEKLY DIGEST ───────────────────────────────────────── */
+.digest-panel{grid-column:1/-1;}
+.digest-email{background:var(--cream);border:4px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--brut-lg);max-width:600px;margin:0 auto;}
+.digest-header{background:var(--ink);padding:28px 32px;text-align:center;}
+.dh-logo{font-family:var(--fd);font-weight:900;font-size:24px;color:var(--cream);letter-spacing:-.03em;margin-bottom:4px;}
+.dh-logo span{color:var(--lime);}
+.dh-sub{font-family:var(--fm);font-size:11px;letter-spacing:.18em;color:rgba(246,243,236,.35);text-transform:uppercase;}
+.digest-banner{background:var(--lime);border-bottom:4px solid var(--ink);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.db-title{font-family:var(--fd);font-weight:900;font-size:22px;color:var(--ink);}
+.db-sub{font-family:var(--fm);font-size:11px;color:rgba(11,11,15,.5);letter-spacing:.1em;margin-top:4px;}
+.db-date{font-family:var(--fm);font-size:11px;color:rgba(11,11,15,.4);letter-spacing:.1em;text-align:right;}
+.digest-body{padding:24px 32px;}
+.dd-row{display:flex;align-items:center;gap:0;border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:var(--brut-sm);}
+.dd-bar{width:5px;flex-shrink:0;}
+.dd-bar.coral{background:var(--coral);}
+.dd-bar.lime{background:var(--lime);}
+.dd-bar.violet{background:var(--violet);}
+.dd-bar.sun{background:var(--sun);}
+.dd-info{flex:1;padding:12px 14px;}
+.dd-route{font-family:var(--fd);font-weight:900;font-size:16px;letter-spacing:-.02em;}
+.dd-route .arr{color:var(--violet);margin:0 4px;}
+.dd-meta{font-family:var(--fm);font-size:10px;color:var(--g500);letter-spacing:.08em;margin-top:3px;}
+.dd-price{text-align:right;padding:12px 14px;flex-shrink:0;}
+.dd-price-val{font-family:var(--fd);font-weight:900;font-size:20px;letter-spacing:-.02em;}
+.dd-pct{font-family:var(--fm);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff;margin-top:4px;display:inline-block;}
+.dd-pct.coral{background:var(--coral);}
+.dd-pct.sun{background:var(--sun);color:var(--ink);}
+.dd-pct.lime{background:var(--lime);color:var(--ink);}
+.dd-pct.violet{background:var(--violet);}
+.digest-cta-wrap{text-align:center;margin-top:8px;padding-top:20px;border-top:2px solid var(--g200);}
+.digest-cta{display:inline-block;padding:13px 28px;border-radius:999px;font-family:var(--fd);font-weight:900;font-size:15px;background:var(--ink);color:var(--lime);border:4px solid var(--ink);text-decoration:none;box-shadow:var(--brut-sm);}
+.digest-penny{display:flex;align-items:center;gap:14px;padding:18px 32px;background:var(--g100);border-top:3px solid var(--g200);}
+.dp-avatar{font-size:28px;}
+.dp-text{font-size:13px;color:var(--g600);line-height:1.6;font-style:italic;}
+.digest-footer{background:var(--ink);padding:16px 32px;text-align:center;}
+.df-logo{font-family:var(--fd);font-weight:900;font-size:15px;color:var(--cream);margin-bottom:6px;}
+.df-logo span{color:var(--lime);}
+.df-links{font-family:var(--fm);font-size:10px;color:rgba(246,243,236,.3);letter-spacing:.08em;line-height:2.2;}
+.df-links a{color:rgba(246,243,236,.4);}
+
+/* ── CHANNEL DIVIDER LABELS ──────────────────────────────── */
+.full-col{grid-column:1/-1;}
+.section-divider{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.section-divider .sdl{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--g500);}
+.section-divider .sdline{flex:1;height:2px;background:var(--g200);}
+
+@media(max-width:768px){nav{padding:0 20px;}.page-header{padding:24px 20px;}.page-body{padding:20px 20px 60px;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Flock<span>Fare</span></div>
+  <div class="nav-eyebrow">✦ Alert templates · Design system</div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <div class="page-eyebrow">✦ Notification system · Web app v1</div>
+      <h1 class="page-title">Web push, email & Telegram</h1>
+      <p class="page-sub">The three channels Penny uses to reach the flock on launch. Switch deal type to see how every template adapts — copy, color, and urgency all shift.</p>
+    </div>
+    <div>
+      <div style="font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:rgba(246,243,236,.35);margin-bottom:10px;text-transform:uppercase;">Preview deal type</div>
+      <div class="type-switcher">
+        <button class="type-btn active-common" data-type="common" onclick="setDealType('common',this)">✓ Common · 40%+ off</button>
+        <button class="type-btn" data-type="rare"   onclick="setDealType('rare',this)">🔥 Rare · 60%+ off</button>
+        <button class="type-btn" data-type="unique" onclick="setDealType('unique',this)">⚡ Unique · Mistake fare</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- ═══════════════════════════════════════════════════
+       ROW 1 — WEB PUSH (full width, two OS variants)
+  ═══════════════════════════════════════════════════ -->
+  <div class="full-col">
+    <div class="section-divider">
+      <div class="sdl">🌐 Web browser push notification</div>
+      <div class="sdline"></div>
+    </div>
+  </div>
+
+  <!-- macOS / Chrome -->
+  <div class="channel-panel" style="grid-column:span 2;">
+    <div class="channel-label">
+      <div class="channel-icon">🍎</div>
+      macOS · Chrome / Firefox
+    </div>
+    <div class="desktop-mockup">
+      <!-- macOS menu bar -->
+      <div class="desktop-menubar">
+        <span class="menubar-apple">&#xf8ff;</span>
+        <div class="menubar-items">
+          <span class="menubar-item" style="font-weight:600;">Chrome</span>
+          <span class="menubar-item">File</span>
+          <span class="menubar-item">Edit</span>
+          <span class="menubar-item">View</span>
+        </div>
+        <div class="menubar-right">
+          <span>Thu 16 Apr</span>
+          <span style="font-weight:600;">9:41 AM</span>
+          <span>🔋 82%</span>
+        </div>
+      </div>
+      <!-- Browser chrome -->
+      <div class="browser-chrome">
+        <div class="browser-dots"><div class="bd r"></div><div class="bd y"></div><div class="bd g"></div></div>
+        <div class="browser-urlbar"><span class="lock">🔒</span>flockfare.com/deals</div>
+      </div>
+      <!-- Page + toast -->
+      <div class="browser-page">
+        <!-- fake blurred page content -->
+        <div class="browser-page-blur">
+          <div class="fake-nav"><div class="fake-logo">Flock<span>Fare</span></div></div>
+          <div class="fake-row" style="width:60%;height:14px;"></div>
+          <div class="fake-row" style="width:40%;"></div>
+          <div class="fake-card"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div class="fake-card"></div>
+            <div class="fake-card"></div>
+            <div class="fake-card"></div>
+          </div>
+        </div>
+
+        <!-- Web push toast — macOS / Chrome style -->
+        <div class="web-push-toast" id="mac-toast">
+          <div class="wpt-head">
+            <div class="wpt-site-icon" id="mac-site-icon" style="background:var(--lime);">🐧</div>
+            <span class="wpt-site-name">flockfare.com</span>
+            <span class="wpt-time">now</span>
+            <span class="wpt-close">×</span>
+          </div>
+          <div class="wpt-body">
+            <div class="wpt-favicon" id="mac-favicon" style="background:var(--lime-tint);">🐧</div>
+            <div class="wpt-text">
+              <div class="wpt-title" id="mac-title">🔥 BOM → LHR just dropped -61%</div>
+              <div class="wpt-msg" id="mac-msg">₹21,400 round-trip (was ₹54,800). Air India · Direct. Book in the next 90 min.</div>
+            </div>
+          </div>
+          <div class="wpt-actions">
+            <div class="wpt-btn primary">Book now →</div>
+            <div class="wpt-btn">Save deal</div>
+            <div class="wpt-btn" style="color:#999;">Dismiss</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows / Edge -->
+  <div class="channel-panel">
+    <div class="channel-label">
+      <div class="channel-icon">🪟</div>
+      Windows · Chrome / Edge
+    </div>
+    <div style="background:#1e1e1e;border:4px solid var(--ink);border-radius:16px;box-shadow:var(--brut-lg);overflow:hidden;">
+      <!-- Windows taskbar -->
+      <div style="background:#000;padding:6px 12px;display:flex;justify-content:flex-end;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,.05);">
+        <span style="font-size:11px;color:rgba(255,255,255,.5);font-family:-apple-system,sans-serif;">9:41 AM</span>
+        <span style="font-size:10px;color:rgba(255,255,255,.3);font-family:-apple-system,sans-serif;">Thu 16 Apr</span>
+      </div>
+      <!-- Desktop -->
+      <div style="background:linear-gradient(135deg,#1a3a5c,#0d2137);padding:20px 14px;min-height:260px;position:relative;">
+        <div style="font-size:11px;color:rgba(255,255,255,.25);font-family:-apple-system,sans-serif;margin-bottom:16px;">Desktop</div>
+
+        <!-- Windows-style notification toast (bottom-right) -->
+        <div style="position:absolute;bottom:14px;right:10px;width:280px;">
+          <div style="font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.25);text-transform:uppercase;margin-bottom:6px;text-align:right;">CHROME</div>
+          <div class="win-toast" id="win-toast">
+            <div class="win-toast-bar" id="win-bar" style="background:var(--lime);"></div>
+            <div class="win-toast-content">
+              <div class="win-toast-icon" id="win-icon" style="background:var(--lime-tint);">🐧</div>
+              <div class="win-toast-text">
+                <div class="win-toast-title" id="win-title">🔥 BOM → LHR · -61% off</div>
+                <div class="win-toast-msg" id="win-msg">₹21,400 round-trip · Air India · Direct · 90 min left</div>
+              </div>
+              <div class="win-toast-close">×</div>
+            </div>
+            <div class="win-toast-actions">
+              <div class="win-toast-btn">Book →</div>
+              <div class="win-toast-btn" style="color:#888;">Dismiss</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web push spec notes -->
+    <div style="margin-top:14px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:var(--brut-sm);">
+      <div style="font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--violet);margin-bottom:10px;">✦ IMPLEMENTATION NOTES</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--g600);line-height:1.5;">
+        <div>📦 <strong>API:</strong> Web Push / Notification API via <code style="font-family:var(--fm);font-size:11px;background:var(--g100);padding:1px 5px;border-radius:4px;">firebase-messaging.js</code></div>
+        <div>🔔 <strong>Permission:</strong> Requested on sign-up step 5 or first deal alert</div>
+        <div>⏱ <strong>Free plan:</strong> Delivered 4h after Pro. Pro: instant.</div>
+        <div>📋 <strong>Payload:</strong> title + body + icon + badge + tag + data.url</div>
+        <div>🏷 <strong>Tag:</strong> <code style="font-family:var(--fm);font-size:11px;background:var(--g100);padding:1px 5px;border-radius:4px;">deal-{id}</code> replaces duplicate alerts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       ROW 2 — EMAIL + TELEGRAM
+  ═══════════════════════════════════════════════════ -->
+  <div class="full-col" style="margin-top:8px;">
+    <div class="section-divider">
+      <div class="sdl">📧 Email alert &amp; ✈ Telegram</div>
+      <div class="sdline"></div>
+    </div>
+  </div>
+
+  <!-- EMAIL (2 cols wide) -->
+  <div class="channel-panel" style="grid-column:span 2;">
+    <div class="channel-label">
+      <div class="channel-icon">📧</div>
+      Email alert · Resend → penny@flockfare.com
+    </div>
+    <div class="email-frame">
+      <div class="email-chrome">
+        <div class="email-chrome-dots"><div class="ec-dot r"></div><div class="ec-dot y"></div><div class="ec-dot g"></div></div>
+        <div class="email-subject-line" id="email-subject">🔥 BOM → LHR dropped to ₹21,400 (–61% off) · FlockFare</div>
+        <div class="email-meta">Penny @ FlockFare &lt;penny@flockfare.com&gt; · Thu 16 Apr, 3:42 AM</div>
+      </div>
+      <div class="email-body-wrap">
+        <div class="email-body">
+          <!-- Urgency strip -->
+          <div class="em-urgent" id="em-urgent" style="display:none;">
+            <div class="urgent-dot" id="urgent-dot"></div>
+            <span id="em-urgent-text" style="font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;"></span>
+          </div>
+          <!-- Banner -->
+          <div class="em-banner" id="em-banner" style="background:var(--lime);">
+            <div class="em-route" id="em-route">BOM <span class="arr">→</span> LHR</div>
+            <div class="em-type-label" id="em-type-label" style="color:rgba(11,11,15,.6);">✓ PRICE DROP</div>
+          </div>
+          <!-- Content -->
+          <div class="em-content">
+            <div class="em-price" id="em-price">₹21,400<span class="unit">/ round-trip</span></div>
+            <div class="em-struck" id="em-struck">Was ₹54,800 · 90-day baseline</div>
+            <div class="em-pct" id="em-pct" style="background:var(--lime);color:var(--ink);">-61% OFF BASELINE</div>
+            <div class="em-facts">
+              <div class="em-fact"><div class="em-fact-label">Airline</div><div class="em-fact-val" id="ef-airline">Air India</div></div>
+              <div class="em-fact"><div class="em-fact-label">Route type</div><div class="em-fact-val green" id="ef-stops">Non-stop ✓</div></div>
+              <div class="em-fact"><div class="em-fact-label">Baggage</div><div class="em-fact-val green">25kg incl. ✓</div></div>
+              <div class="em-fact"><div class="em-fact-label">Cabin</div><div class="em-fact-val" id="ef-cabin">Economy</div></div>
+              <div class="em-fact"><div class="em-fact-label">Travel month</div><div class="em-fact-val">Jul 2026</div></div>
+              <div class="em-fact"><div class="em-fact-label">Self-transfer</div><div class="em-fact-val green">None ✓</div></div>
+            </div>
+            <div class="em-meta">
+              <div class="em-meta-row"><span class="em-meta-bullet"></span><span id="ef-meta1">Price verified 3 min ago · links straight to Google Flights</span></div>
+              <div class="em-meta-row"><span class="em-meta-bullet"></span><span>No transit visa required on Indian passport</span></div>
+            </div>
+            <a class="em-cta" href="#">✈ Book on Google Flights →</a>
+          </div>
+          <!-- Penny sign-off -->
+          <div class="em-penny">
+            <div class="em-penny-avatar">🐧</div>
+            <div class="em-penny-text" id="em-penny-text">"This one's real. I've been watching this route for 90 days and ₹21,400 is the lowest I've ever seen it — by ₹6,000. Air India, direct outbound. Book before the airline's pricing team wakes up. — Penny"</div>
+          </div>
+          <div class="em-footer">
+            <div class="em-footer-logo">Flock<span>Fare</span></div>
+            <div class="em-footer-links">flockfare.com · <a href="#">Unsubscribe</a> · <a href="#">Alert preferences</a> · <a href="#">Privacy</a><br>Sent to aryan@gmail.com because you watch BOM departures · <a href="#">Manage alerts</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELEGRAM -->
+  <div class="channel-panel">
+    <div class="channel-label">
+      <div class="channel-icon">✈</div>
+      Telegram channel post
+    </div>
+    <div class="telegram-frame">
+      <div class="tg-header">
+        <span class="tg-back">‹</span>
+        <div class="tg-channel-info">
+          <div class="tg-channel-name">FlockFare Alerts 🐧</div>
+          <div class="tg-channel-sub">12,847 subscribers</div>
+        </div>
+        <span class="tg-more">⋮</span>
+      </div>
+      <div class="tg-chat-bg">
+        <div class="tg-channel-post">
+          <div class="tg-channel-avatar">🐧</div>
+          <span class="tg-channel-poster">FlockFare</span>
+          <span class="tg-views">👁 3.4k</span>
+        </div>
+        <div class="tg-msg" id="tg-msg">
+          <div class="tg-msg-banner" id="tg-banner" style="background:rgba(216,255,60,.12);border-left:4px solid var(--lime);padding:14px 16px 12px;">
+            <div class="tg-msg-type" id="tg-type-label">🔵 PRICE DROP</div>
+            <div class="tg-msg-route" id="tg-route">BOM <span class="arr">→</span> LHR</div>
+          </div>
+          <div class="tg-msg-body">
+            <div class="tg-price" id="tg-price">₹21,400</div>
+            <div class="tg-price-sub">round-trip · <span id="tg-pct" style="color:var(--lime);font-weight:700;">-61% off</span></div>
+            <div class="tg-struck" id="tg-struck">₹54,800 usual fare</div>
+            <div class="tg-airline" id="tg-airline">✈ Air India · Jul 2026</div>
+            <div class="tg-penny-note" id="tg-note">Penny found this one. Grab before it disappears.</div>
+          </div>
+          <div class="tg-link-btn">Book on Google Flights →</div>
+          <div class="tg-msg-time">Thu, 16 Apr · 3:42 AM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telegram spec notes -->
+    <div style="margin-top:14px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:var(--brut-sm);">
+      <div style="font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--violet);margin-bottom:10px;">✦ IMPLEMENTATION NOTES</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--g600);line-height:1.5;">
+        <div>🤖 <strong>API:</strong> Telegram Bot API · sendMessage</div>
+        <div>📝 <strong>Parse mode:</strong> <code style="font-family:var(--fm);font-size:11px;background:var(--g100);padding:1px 5px;border-radius:4px;">HTML</code> — bold, italic, links</div>
+        <div>⚡ <strong>Speed:</strong> Fires first — before email. Instant for all tiers.</div>
+        <div>🔗 <strong>CTA:</strong> Inline URL button → Google Flights deeplink</div>
+        <div>🔇 <strong>Pins:</strong> Mistake fares pinned to channel top</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SUBJECT LINE SPECIMENS
+  ═══════════════════════════════════════════════════ -->
+  <div class="specimens-panel">
+    <div class="section-divider" style="margin-bottom:14px;">
+      <div class="sdl">📋 Email subject lines · every variant</div>
+      <div class="sdline"></div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-head">
+        <div><div class="ey">✦ All patterns</div><h2>Subject line design system</h2></div>
+        <div style="font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.35);letter-spacing:.08em;">from: penny@flockfare.com</div>
+      </div>
+      <div class="spec-list">
+        <div class="spec-row">
+          <span class="spec-type st-common">Common</span>
+          <div class="spec-subject">✓ BOM → LHR dropped to ₹21,400 (–61% off) · FlockFare</div>
+          <div class="spec-preview">₹21,400 round-trip. Was ₹54,800. Air India, direct. Book before this disappears — Penny</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+        <div class="spec-row">
+          <span class="spec-type st-rare">Rare</span>
+          <div class="spec-subject">🔥 DEL → NRT · rare deal · ₹18,700 round-trip (–68%)</div>
+          <div class="spec-preview">ANA business class from Delhi to Tokyo at 68% off. This is exceptional. Seats go fast.</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+        <div class="spec-row">
+          <span class="spec-type st-unique">Unique</span>
+          <div class="spec-subject">⚡ MISTAKE FARE: BOM → SIN · ₹8,200 · –73% · Act NOW</div>
+          <div class="spec-preview">Singapore Airlines, direct, ₹8,200 round-trip. This is a pricing error. It will disappear. You have maybe 2 hours.</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+        <div class="spec-row">
+          <span class="spec-type st-unique">Unique</span>
+          <div class="spec-subject">⚡ MISTAKE FARE: BLR → NRT business · ₹18,700 · –71%</div>
+          <div class="spec-preview">ANA business class. Usually ₹64,500. Today ₹18,700. This is not a normal deal. Book immediately.</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+        <div class="spec-row">
+          <span class="spec-type st-weekly">Digest</span>
+          <div class="spec-subject">🐧 This week's best deals — BOM, DEL, BLR · 6 drops caught</div>
+          <div class="spec-preview">Penny's weekly round-up. 6 deals found. Biggest: BOM → LHR at –61%. Read before they expire.</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+        <div class="spec-row">
+          <span class="spec-type st-common">Onboarding</span>
+          <div class="spec-subject">🐧 Penny here. I'm watching BOM departures for you.</div>
+          <div class="spec-preview">Welcome to FlockFare. I've set up alerts for your home airport. First deal usually arrives within 24–48 hours.</div>
+          <div class="spec-from">penny@flockfare.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       WEEKLY DIGEST
+  ═══════════════════════════════════════════════════ -->
+  <div class="digest-panel">
+    <div class="section-divider" style="margin-bottom:14px;">
+      <div class="sdl">📋 Weekly digest email · full render</div>
+      <div class="sdline"></div>
+    </div>
+    <div class="digest-email">
+      <div class="digest-header">
+        <div class="dh-logo">Flock<span>Fare</span></div>
+        <div class="dh-sub">✦ Weekly digest · Thu 16 Apr 2026</div>
+      </div>
+      <div class="digest-banner">
+        <div>
+          <div class="db-title">This week's best deals.</div>
+          <div class="db-sub">🐧 Penny found 6 drops · 2 still active</div>
+        </div>
+        <div class="db-date">WEEK OF 10–16 APR</div>
+      </div>
+      <div class="digest-body">
+        <p style="font-size:14px;color:var(--g500);line-height:1.65;margin-bottom:18px;">Hey Aryan — here's what Penny found this week. Two deals are still live. Three expired before you could grab them (upgrade to Pro for 4h earlier access next week).</p>
+
+        <div class="dd-row"><div class="dd-bar coral"></div>
+          <div class="dd-info"><div class="dd-route">BOM <span class="arr">→</span> LHR</div><div class="dd-meta">AIR INDIA · DIRECT · ECONOMY · JUL 2026 · ⏰ STILL ACTIVE</div></div>
+          <div class="dd-price"><div class="dd-price-val">₹21,400</div><div class="dd-pct coral">-61%</div></div>
+        </div>
+
+        <div class="dd-row"><div class="dd-bar sun"></div>
+          <div class="dd-info"><div class="dd-route">DEL <span class="arr">→</span> ICN</div><div class="dd-meta">KOREAN AIR · 1 STOP · ECONOMY · AUG 2026 · ⏰ STILL ACTIVE</div></div>
+          <div class="dd-price"><div class="dd-price-val">₹14,900</div><div class="dd-pct sun">-64%</div></div>
+        </div>
+
+        <div class="dd-row" style="opacity:.55;"><div class="dd-bar lime"></div>
+          <div class="dd-info"><div class="dd-route">BOM <span class="arr">→</span> DPS</div><div class="dd-meta">AIR ASIA · 1 STOP · ECONOMY · MAY 2026 · EXPIRED</div></div>
+          <div class="dd-price"><div class="dd-price-val" style="color:var(--g400)">₹11,600</div><div class="dd-pct lime">-49%</div></div>
+        </div>
+
+        <div class="dd-row" style="opacity:.55;"><div class="dd-bar violet"></div>
+          <div class="dd-info"><div class="dd-route">BLR <span class="arr">→</span> NRT</div><div class="dd-meta">ANA · DIRECT · BUSINESS · SEP 2026 · EXPIRED (PRO ONLY)</div></div>
+          <div class="dd-price"><div class="dd-price-val" style="color:var(--g400)">₹18,700</div><div class="dd-pct violet">-71%</div></div>
+        </div>
+
+        <div style="margin-top:16px;padding:14px 16px;background:var(--violet-tint);border:3px solid var(--violet);border-radius:12px;font-size:13px;color:var(--ink);line-height:1.6;">
+          🔐 <strong>2 Pro-only deals expired this week</strong> before free members saw them. <a href="#" style="color:var(--violet);font-weight:700;">Upgrade for ₹799/year →</a>
+        </div>
+
+        <div class="digest-cta-wrap">
+          <a class="digest-cta" href="#">See all active deals →</a>
+        </div>
+      </div>
+      <div class="digest-penny">
+        <div class="dp-avatar">🐧</div>
+        <div class="dp-text">"Two of these are still live. The London one has maybe 40 minutes left. Just open it on your phone and tap Book. That's all. — Penny"</div>
+      </div>
+      <div class="digest-footer">
+        <div class="df-logo">Flock<span>Fare</span></div>
+        <div class="df-links">flockfare.com · <a href="#">Unsubscribe</a> · <a href="#">Alert preferences</a> · <a href="#">Privacy</a><br>Sent to aryan@gmail.com because you watch BOM + DEL departures</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-body -->
+
+<script>
+/* ── DEAL DATA ─────────────────────────────────────────── */
+const DEALS = {
+  common: {
+    route:'BOM → LHR', origin:'BOM', dest:'LHR',
+    price:'₹21,400', struck:'₹54,800', pct:'-61%',
+    airline:'Air India', cabin:'Economy', stops:'Non-stop ✓',
+    typeLabel:'✓ PRICE DROP',
+    bannerBg:'#D8FF3C', bannerTextColor:'rgba(11,11,15,.6)',
+    pctBg:'#D8FF3C', pctColor:'#0B0B0F',
+    tgBg:'rgba(216,255,60,.12)', tgBorder:'#D8FF3C',
+    tgTypeLabel:'🔵 PRICE DROP', tgPctColor:'#D8FF3C',
+    macIconBg:'#D8FF3C', winBarBg:'#D8FF3C', winIconBg:'#F3FFC7',
+    macTitle:'✓ BOM → LHR just dropped -61%',
+    macMsg:'₹21,400 round-trip (was ₹54,800). Air India · Direct. Book in the next 90 min.',
+    winTitle:'✓ BOM → LHR · -61% off',
+    winMsg:'₹21,400 round-trip · Air India · Direct · 90 min left',
+    subject:'✓ BOM → LHR dropped to ₹21,400 (–61% off) · FlockFare',
+    urgent:false, urgentText:'', urgentBg:'', urgentColor:'',
+    pennyNote:'"This one\'s real. I\'ve been watching this route for 90 days and ₹21,400 is the lowest I\'ve ever seen it. Air India, direct. Book before the airline\'s pricing team wakes up. — Penny"',
+    meta1:'Price verified 3 min ago · links straight to Google Flights',
+    tgNote:'Penny found this one. Grab before it disappears.',
+  },
+  rare: {
+    route:'DEL → NRT', origin:'DEL', dest:'NRT',
+    price:'₹18,700', struck:'₹64,500', pct:'-71%',
+    airline:'ANA', cabin:'Business class', stops:'Non-stop ✓',
+    typeLabel:'🔥 RARE DEAL',
+    bannerBg:'#FFF6D6', bannerTextColor:'#996a00',
+    pctBg:'#FF4E64', pctColor:'#fff',
+    tgBg:'rgba(255,78,100,.12)', tgBorder:'#FF4E64',
+    tgTypeLabel:'🟡 FLASH SALE', tgPctColor:'#FF4E64',
+    macIconBg:'#FFD166', winBarBg:'#FFD166', winIconBg:'#FFF6D6',
+    macTitle:'🔥 DEL → NRT just dropped -71% · Business',
+    macMsg:'₹18,700 round-trip in Business class (was ₹64,500). ANA · Direct. ~3 hours left.',
+    winTitle:'🔥 DEL → NRT · -71% · Business class',
+    winMsg:'₹18,700 round-trip · ANA · Business · Direct · ~3h left',
+    subject:'🔥 DEL → NRT · rare deal · ₹18,700 round-trip (–71%)',
+    urgent:true, urgentText:'RARE DEAL · BUSINESS CLASS · EXPIRES IN ~3H · ACT FAST',
+    urgentBg:'#FFF6D6', urgentColor:'#996a00',
+    pennyNote:'"ANA business class from Delhi to Tokyo at 71% off. ₹18,700 — less than a mid-range economy fare. This is the kind of deal people tell stories about. Book. Now. — Penny"',
+    meta1:'Business class · meal + 30kg baggage included · no self-transfer',
+    tgNote:'Penny found a rare one. Seats go fast — grab before the airline notices.',
+  },
+  unique: {
+    route:'BOM → SIN', origin:'BOM', dest:'SIN',
+    price:'₹8,200', struck:'₹30,400', pct:'-73%',
+    airline:'Singapore Airlines', cabin:'Economy', stops:'Non-stop ✓',
+    typeLabel:'⚡ MISTAKE FARE',
+    bannerBg:'#FF4E64', bannerTextColor:'rgba(255,255,255,.8)',
+    pctBg:'#6D28FF', pctColor:'#fff',
+    tgBg:'rgba(109,40,255,.2)', tgBorder:'#6D28FF',
+    tgTypeLabel:'🔴 MISTAKE FARE', tgPctColor:'#D8FF3C',
+    macIconBg:'#FF4E64', winBarBg:'#FF4E64', winIconBg:'#FFE5ED',
+    macTitle:'⚡ MISTAKE FARE: BOM → SIN · ₹8,200 · –73%',
+    macMsg:'Singapore Airlines, direct. ₹8,200 round-trip (was ₹30,400). PRICING ERROR — book before the airline notices.',
+    winTitle:'⚡ MISTAKE FARE: BOM → SIN · –73%',
+    winMsg:'₹8,200 round-trip · Singapore Airlines · Pricing error — 90 min to act',
+    subject:'⚡ MISTAKE FARE: BOM → SIN · ₹8,200 · –73% · Act NOW',
+    urgent:true, urgentText:'MISTAKE FARE · PRICING ERROR · EXPIRES IN ~90 MIN · ACT IMMEDIATELY',
+    urgentBg:'#FFE5ED', urgentColor:'#FF4E64',
+    pennyNote:'"This is a pricing error. Singapore Airlines, direct, ₹8,200 round-trip. The airline will fix this. You have 90 minutes, maybe less. Book directly on their site — not an OTA. Do not call to confirm. Go. — Penny"',
+    meta1:'PRICING ERROR — book directly with Singapore Airlines, not an OTA',
+    tgNote:'PRICING ERROR. Book directly with the airline NOW. Do not wait.',
+  },
+};
+
+function setDealType(type, btn) {
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active-common','active-rare','active-unique'));
+  btn.classList.add('active-' + type);
+  const D = DEALS[type];
+
+  // Mac push
+  document.getElementById('mac-site-icon').style.background = D.macIconBg;
+  document.getElementById('mac-favicon').style.background = D.macIconBg + '33';
+  document.getElementById('mac-title').textContent = D.macTitle;
+  document.getElementById('mac-msg').textContent = D.macMsg;
+
+  // Windows push
+  document.getElementById('win-bar').style.background = D.winBarBg;
+  document.getElementById('win-icon').style.background = D.winIconBg;
+  document.getElementById('win-title').textContent = D.winTitle;
+  document.getElementById('win-msg').textContent = D.winMsg;
+
+  // Telegram
+  const tgBanner = document.getElementById('tg-banner');
+  tgBanner.style.background = D.tgBg;
+  tgBanner.style.borderLeftColor = D.tgBorder;
+  document.getElementById('tg-type-label').textContent = D.tgTypeLabel;
+  document.getElementById('tg-route').innerHTML = `${D.origin} <span class="arr">→</span> ${D.dest}`;
+  document.getElementById('tg-price').textContent = D.price;
+  document.getElementById('tg-pct').textContent = D.pct + ' off';
+  document.getElementById('tg-pct').style.color = D.tgPctColor;
+  document.getElementById('tg-struck').textContent = D.struck + ' usual fare';
+  document.getElementById('tg-airline').textContent = '✈ ' + D.airline + ' · Jul 2026';
+  document.getElementById('tg-note').textContent = D.tgNote;
+
+  // Email
+  document.getElementById('email-subject').textContent = D.subject;
+  document.getElementById('em-route').innerHTML = `${D.origin} <span class="arr">→</span> ${D.dest}`;
+  document.getElementById('em-banner').style.background = D.bannerBg;
+  document.getElementById('em-type-label').textContent = D.typeLabel;
+  document.getElementById('em-type-label').style.color = D.bannerTextColor;
+  document.getElementById('em-price').innerHTML = `${D.price}<span class="unit">/ round-trip</span>`;
+  document.getElementById('em-struck').textContent = 'Was ' + D.struck + ' · 90-day baseline';
+  document.getElementById('em-pct').textContent = D.pct + ' OFF BASELINE';
+  document.getElementById('em-pct').style.background = D.pctBg;
+  document.getElementById('em-pct').style.color = D.pctColor;
+  document.getElementById('ef-airline').textContent = D.airline;
+  document.getElementById('ef-stops').textContent = D.stops;
+  document.getElementById('ef-cabin').textContent = D.cabin;
+  document.getElementById('ef-meta1').textContent = D.meta1;
+  document.getElementById('em-penny-text').textContent = D.pennyNote;
+
+  const urgEl = document.getElementById('em-urgent');
+  if (D.urgent) {
+    urgEl.style.display = 'flex';
+    urgEl.style.background = D.urgentBg;
+    document.getElementById('em-urgent-text').textContent = D.urgentText;
+    document.getElementById('em-urgent-text').style.color = D.urgentColor;
+    document.getElementById('urgent-dot').style.background = D.urgentColor;
+  } else {
+    urgEl.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

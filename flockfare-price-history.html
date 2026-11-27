@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FlockFare — BOM → LHR Price History</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0B0B0F; --ink-soft:#1A1A22; --cream:#F6F3EC; --paper:#FFFFFF;
+  --violet:#6D28FF; --violet-tint:#EFE6FF;
+  --lime:#D8FF3C; --lime-tint:#F3FFC7;
+  --coral:#FF4E64; --coral-tint:#FFE5ED;
+  --sun:#FFD166; --sun-tint:#FFF6D6;
+  --success:#00B775; --success-tint:#E6FBF3;
+  --g50:#FAFAF6; --g100:#F1F1EC; --g200:#E2E2DD; --g300:#C9C9C4;
+  --g400:#9C9C98; --g500:#6A6A67; --g600:#4A4A48;
+  --brut:6px 6px 0 var(--ink); --brut-sm:3px 3px 0 var(--ink); --brut-lg:10px 10px 0 var(--ink);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --fd:'Bricolage Grotesque',sans-serif; --fb:'DM Sans',sans-serif; --fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--g50);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;}
+button{cursor:pointer;font-family:inherit;border:none;background:none;}
+a{text-decoration:none;color:inherit;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:var(--ink);border-bottom:4px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;}
+.nav-logo{font-family:var(--fd);font-weight:900;font-size:22px;color:var(--cream);letter-spacing:-.03em;}
+.nav-logo span{color:var(--lime);}
+.nav-links{display:flex;gap:28px;}
+.nav-links a{font-family:var(--fd);font-weight:700;font-size:14px;color:rgba(246,243,236,.6);transition:color .12s;}
+.nav-links a:hover{color:var(--lime);}
+.nav-cta{font-family:var(--fd);font-weight:700;font-size:13px;padding:9px 20px;border-radius:999px;background:var(--lime);color:var(--ink);border:3px solid var(--cream);box-shadow:3px 3px 0 var(--cream);transition:transform .12s,box-shadow .12s;}
+.nav-cta:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--cream);}
+
+/* BREADCRUMB */
+.breadcrumb{background:var(--ink);border-bottom:4px solid var(--lime);padding:11px 40px;display:flex;align-items:center;gap:8px;}
+.breadcrumb a,.breadcrumb span{font-family:var(--fm);font-size:11px;letter-spacing:.1em;color:rgba(246,243,236,.4);}
+.breadcrumb a:hover{color:var(--lime);}
+.breadcrumb .sep{color:rgba(246,243,236,.2);}
+.breadcrumb .cur{color:var(--lime);}
+
+/* PAGE WRAP */
+.page{max-width:1320px;margin:0 auto;padding:32px 40px 80px;}
+@media(max-width:900px){.page{padding:20px;}}
+
+/* ROUTE SWITCHER HEADER */
+.route-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px;}
+.route-meta{}
+.route-eyebrow{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--violet);margin-bottom:8px;}
+.route-title{font-family:var(--fd);font-weight:900;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.04em;line-height:.98;margin-bottom:6px;}
+.route-title .arr{color:var(--violet);margin:0 8px;}
+.route-title .dest{color:var(--lime);}
+.route-sub{font-size:14px;color:var(--g500);line-height:1.5;}
+
+.route-switcher{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.route-switcher-label{font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--g400);text-transform:uppercase;}
+.route-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
+.route-chip{
+  font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.08em;
+  padding:7px 14px;border-radius:999px;
+  border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:all .12s;box-shadow:var(--brut-sm);
+}
+.route-chip:hover{transform:translate(-1px,-1px);box-shadow:var(--brut);}
+.route-chip.active{background:var(--ink);color:var(--lime);}
+
+/* STAT STRIP */
+.stat-strip{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;
+  margin-bottom:24px;
+}
+.stat-tile{
+  background:var(--paper);border:4px solid var(--ink);border-radius:16px;
+  padding:16px 18px;box-shadow:var(--brut-sm);
+  transition:transform .12s,box-shadow .12s;
+}
+.stat-tile:hover{transform:translate(-1px,-1px);box-shadow:var(--brut);}
+.stat-tile.accent-lime{background:var(--lime);}
+.stat-tile.accent-coral{background:var(--coral-tint);}
+.stat-tile.accent-violet{background:var(--violet-tint);}
+.stat-label{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--g500);margin-bottom:6px;}
+.stat-tile.accent-lime .stat-label{color:rgba(11,11,15,.5);}
+.stat-value{font-family:var(--fd);font-weight:900;font-size:24px;letter-spacing:-.03em;line-height:1;}
+.stat-sub{font-size:12px;color:var(--g500);margin-top:3px;}
+.stat-tile.accent-lime .stat-sub{color:rgba(11,11,15,.5);}
+
+/* MAIN CHART CARD */
+.chart-card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  box-shadow:var(--brut-lg);overflow:hidden;margin-bottom:20px;
+}
+.chart-card-head{
+  background:var(--ink);padding:18px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.chart-head-left .eyebrow{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--lime);margin-bottom:4px;}
+.chart-head-left h2{font-family:var(--fd);font-weight:900;font-size:17px;color:var(--cream);}
+.chart-controls{display:flex;gap:6px;flex-wrap:wrap;}
+.ctrl-btn{
+  font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.1em;
+  padding:6px 13px;border-radius:999px;
+  border:2px solid rgba(246,243,236,.2);background:transparent;color:rgba(246,243,236,.5);
+  cursor:pointer;transition:all .12s;
+}
+.ctrl-btn:hover{border-color:rgba(246,243,236,.5);color:var(--cream);}
+.ctrl-btn.active{background:var(--lime);color:var(--ink);border-color:var(--lime);}
+
+/* LEGEND */
+.chart-legend{
+  display:flex;gap:20px;padding:14px 24px;
+  background:var(--g50);border-bottom:2px solid var(--g200);
+  flex-wrap:wrap;
+}
+.legend-item{display:flex;align-items:center;gap:7px;font-family:var(--fm);font-size:11px;color:var(--g500);}
+.legend-swatch{width:28px;height:3px;border-radius:2px;flex-shrink:0;}
+.legend-swatch.dashed{background:repeating-linear-gradient(90deg,var(--violet) 0,var(--violet) 5px,transparent 5px,transparent 9px);height:2px;}
+.legend-dot-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* CHART AREA */
+.chart-area{padding:0;position:relative;}
+#main-chart{width:100%;display:block;cursor:crosshair;}
+.chart-tooltip{
+  position:absolute;pointer-events:none;
+  background:var(--ink);color:var(--cream);
+  border:3px solid var(--lime);border-radius:14px;
+  padding:12px 16px;font-family:var(--fm);font-size:11px;
+  box-shadow:var(--brut);
+  opacity:0;transition:opacity .15s;
+  min-width:200px;z-index:10;
+}
+.tooltip-date{font-size:10px;letter-spacing:.12em;color:rgba(246,243,236,.45);margin-bottom:6px;}
+.tooltip-row{display:flex;justify-content:space-between;gap:16px;margin-bottom:3px;}
+.tooltip-row:last-child{margin-bottom:0;}
+.tooltip-key{color:rgba(246,243,236,.55);}
+.tooltip-val{font-weight:700;}
+.tooltip-deal{
+  margin-top:8px;padding:7px 10px;
+  background:var(--coral);border-radius:8px;
+  font-size:10px;font-weight:800;letter-spacing:.1em;
+  color:#fff;text-align:center;
+}
+
+/* OVERVIEW STRIP */
+.overview-wrap{padding:0 24px 4px;border-bottom:2px solid var(--g200);}
+.overview-label{font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:var(--g400);margin:10px 0 4px;text-transform:uppercase;}
+#overview-chart{width:100%;height:48px;display:block;cursor:crosshair;}
+
+/* MONTH TABS */
+.month-tabs-wrap{border-bottom:4px solid var(--ink);overflow-x:auto;}
+.month-tabs{display:flex;min-width:max-content;}
+.month-tab{
+  font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;
+  padding:13px 20px;cursor:pointer;
+  border-right:2px solid var(--g200);
+  color:var(--g500);transition:all .12s;white-space:nowrap;
+  position:relative;
+}
+.month-tab:hover{background:var(--g100);color:var(--ink);}
+.month-tab.active{background:var(--ink);color:var(--lime);}
+.month-tab .tab-deal-dot{
+  position:absolute;top:8px;right:8px;
+  width:6px;height:6px;border-radius:50%;background:var(--coral);
+}
+
+/* DEAL EVENTS TIMELINE */
+.events-section{background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:var(--brut);overflow:hidden;margin-bottom:20px;}
+.events-head{background:var(--ink);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;}
+.events-head h3{font-family:var(--fd);font-weight:900;font-size:15px;color:var(--cream);}
+.events-head .eyebrow{font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--lime);}
+.events-list{padding:0;}
+.event-row{
+  display:flex;align-items:center;gap:16px;
+  padding:14px 22px;border-bottom:2px solid var(--g100);
+  transition:background .1s;cursor:pointer;
+}
+.event-row:last-child{border-bottom:none;}
+.event-row:hover{background:var(--g50);}
+.event-type{
+  width:32px;height:32px;border-radius:10px;border:2.5px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;
+}
+.event-type.unique{background:var(--violet);}
+.event-type.rare{background:var(--coral-tint);}
+.event-type.common{background:var(--lime-tint);}
+.event-body{flex:1;}
+.event-route{font-family:var(--fd);font-weight:700;font-size:14px;margin-bottom:2px;}
+.event-meta{font-family:var(--fm);font-size:10px;color:var(--g500);letter-spacing:.08em;}
+.event-price{text-align:right;flex-shrink:0;}
+.event-price-main{font-family:var(--fd);font-weight:900;font-size:18px;letter-spacing:-.02em;}
+.event-pct{font-family:var(--fm);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:3px;display:inline-block;}
+.pct-coral{background:var(--coral);color:#fff;}
+.pct-lime{background:var(--lime);color:var(--ink);}
+.pct-violet{background:var(--violet);color:#fff;}
+
+/* COMPARISON GRID */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.compare-card{background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:var(--brut);overflow:hidden;}
+.compare-head{background:var(--ink);padding:12px 18px;}
+.compare-head h3{font-family:var(--fd);font-weight:900;font-size:14px;color:var(--cream);}
+.compare-head .eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:var(--lime);margin-bottom:3px;}
+.compare-body{padding:14px 18px;}
+#compare-chart-1,#compare-chart-2{width:100%;height:100px;display:block;}
+.compare-stat-row{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:2px solid var(--g100);}
+.cs-label{font-family:var(--fm);font-size:10px;color:var(--g500);letter-spacing:.08em;}
+.cs-val{font-family:var(--fd);font-weight:700;font-size:13px;}
+
+/* PENNY INSIGHT */
+.insight-card{
+  display:flex;gap:18px;align-items:flex-start;
+  background:var(--paper);border:4px solid var(--ink);border-radius:20px;
+  box-shadow:var(--brut);padding:22px;margin-bottom:20px;
+}
+.insight-penny{width:52px;height:52px;border-radius:50%;background:var(--lime-tint);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.insight-bubble{background:var(--lime-tint);border:3px solid var(--ink);border-radius:16px;border-top-left-radius:4px;padding:14px 18px;font-size:14px;line-height:1.65;flex:1;}
+.insight-bubble strong{font-weight:700;}
+
+/* BOOK CTA */
+.book-cta{
+  background:var(--ink);border:4px solid var(--ink);border-radius:20px;
+  box-shadow:var(--brut-lg);padding:28px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+}
+.book-cta-left h3{font-family:var(--fd);font-weight:900;font-size:22px;color:var(--cream);margin-bottom:4px;letter-spacing:-.02em;}
+.book-cta-left p{font-size:13px;color:rgba(246,243,236,.45);}
+.btn-book-main{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--fd);font-weight:900;font-size:16px;
+  padding:15px 30px;border-radius:999px;
+  background:var(--lime);color:var(--ink);border:4px solid var(--cream);
+  box-shadow:6px 6px 0 var(--cream);transition:transform .12s var(--ease),box-shadow .12s;
+  flex-shrink:0;
+}
+.btn-book-main:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 var(--cream);}
+
+@media(max-width:768px){nav{padding:0 20px;}.nav-links{display:none;}.compare-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Flock<span>Fare</span></div>
+  <div class="nav-links"><a href="#">Deals</a><a href="#">Pro</a><a href="#">About</a></div>
+  <button class="nav-cta">Join free →</button>
+</nav>
+
+<div class="breadcrumb">
+  <a href="#">Home</a><span class="sep">›</span>
+  <a href="#">Deals</a><span class="sep">›</span>
+  <a href="#">Europe</a><span class="sep">›</span>
+  <span class="cur">BOM → LHR · Price history</span>
+</div>
+
+<div class="page">
+
+  <!-- ROUTE HEADER -->
+  <div class="route-header">
+    <div class="route-meta">
+      <div class="route-eyebrow">✦ 90-day price history</div>
+      <h1 class="route-title">BOM <span class="arr">→</span> <span class="dest">LHR</span></h1>
+      <p class="route-sub">Mumbai to London · Economy class · Round-trip · Rolling 90-day baseline</p>
+    </div>
+    <div class="route-switcher">
+      <div class="route-switcher-label">Switch route</div>
+      <div class="route-chips">
+        <button class="route-chip active" data-route="BOM-LHR" onclick="switchRoute(this)">BOM → LHR</button>
+        <button class="route-chip" data-route="DEL-NRT" onclick="switchRoute(this)">DEL → NRT</button>
+        <button class="route-chip" data-route="BOM-SIN" onclick="switchRoute(this)">BOM → SIN</button>
+        <button class="route-chip" data-route="BLR-CDG" onclick="switchRoute(this)">BLR → CDG</button>
+        <button class="route-chip" data-route="DEL-JFK" onclick="switchRoute(this)">DEL → JFK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT STRIP -->
+  <div class="stat-strip" id="stat-strip">
+    <div class="stat-tile accent-lime">
+      <div class="stat-label">Today's deal</div>
+      <div class="stat-value" id="stat-current">₹21,400</div>
+      <div class="stat-sub">-61% off baseline</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">90-day baseline</div>
+      <div class="stat-value" id="stat-baseline">₹54,800</div>
+      <div class="stat-sub">Rolling median</div>
+    </div>
+    <div class="stat-tile accent-coral">
+      <div class="stat-label">All-time low</div>
+      <div class="stat-value" id="stat-low">₹21,400</div>
+      <div class="stat-sub">Today — new record</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">All-time high</div>
+      <div class="stat-value" id="stat-high">₹74,200</div>
+      <div class="stat-sub">Dec 2025 peak</div>
+    </div>
+    <div class="stat-tile accent-violet">
+      <div class="stat-label">You save</div>
+      <div class="stat-value" id="stat-saving">₹33,400</div>
+      <div class="stat-sub">vs baseline</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Data points</div>
+      <div class="stat-value" id="stat-points">847</div>
+      <div class="stat-sub">Fares crawled</div>
+    </div>
+  </div>
+
+  <!-- MAIN CHART CARD -->
+  <div class="chart-card">
+    <div class="chart-card-head">
+      <div class="chart-head-left">
+        <div class="eyebrow">✦ Price over time</div>
+        <h2 id="chart-title">BOM → LHR · Economy · Round-trip</h2>
+      </div>
+      <div class="chart-controls">
+        <button class="ctrl-btn" data-range="30" onclick="setRange(this)">30d</button>
+        <button class="ctrl-btn active" data-range="90" onclick="setRange(this)">90d</button>
+        <button class="ctrl-btn" data-range="180" onclick="setRange(this)">6 months</button>
+        <button class="ctrl-btn" data-range="365" onclick="setRange(this)">1 year</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:var(--g300)"></div>Historical fares</div>
+      <div class="legend-item"><div class="legend-swatch dashed"></div>90-day baseline (median)</div>
+      <div class="legend-item"><div class="legend-dot-swatch" style="background:var(--coral)"></div>Deal detected</div>
+      <div class="legend-item"><div class="legend-dot-swatch" style="background:var(--lime);border:2px solid var(--ink)"></div>Today's price (active)</div>
+    </div>
+
+    <!-- Month tabs -->
+    <div class="month-tabs-wrap">
+      <div class="month-tabs" id="month-tabs"></div>
+    </div>
+
+    <!-- Main chart -->
+    <div class="chart-area">
+      <canvas id="main-chart" height="320"></canvas>
+      <div class="chart-tooltip" id="tooltip"></div>
+    </div>
+
+    <!-- Overview / brush -->
+    <div class="overview-wrap">
+      <div class="overview-label">Context — full dataset · drag to zoom</div>
+      <canvas id="overview-chart"></canvas>
+    </div>
+    <div style="padding:14px 24px 18px;background:var(--g50);border-top:2px solid var(--g200);">
+      <div id="chart-annotation" style="font-family:var(--fm);font-size:11px;color:var(--g600);line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- DEAL EVENT TIMELINE -->
+  <div class="events-section">
+    <div class="events-head">
+      <div>
+        <div class="eyebrow">✦ Deal history</div>
+        <h3>Every deal Penny flagged on this route</h3>
+      </div>
+      <span style="font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.4);">Last 90 days</span>
+    </div>
+    <div class="events-list" id="events-list"></div>
+  </div>
+
+  <!-- ROUTE COMPARISON -->
+  <div class="compare-grid">
+    <div class="compare-card">
+      <div class="compare-head">
+        <div class="eyebrow">✦ Compare</div>
+        <h3>BOM → CDG (Paris)</h3>
+      </div>
+      <div class="compare-body">
+        <canvas id="compare-chart-1"></canvas>
+        <div class="compare-stat-row">
+          <div><div class="cs-label">Baseline</div><div class="cs-val">₹62,400</div></div>
+          <div><div class="cs-label">Current</div><div class="cs-val">₹24,800</div></div>
+          <div><div class="cs-label">Discount</div><div class="cs-val" style="color:var(--coral)">-62%</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-head">
+        <div class="eyebrow">✦ Compare</div>
+        <h3>BOM → SIN (Singapore)</h3>
+      </div>
+      <div class="compare-body">
+        <canvas id="compare-chart-2"></canvas>
+        <div class="compare-stat-row">
+          <div><div class="cs-label">Baseline</div><div class="cs-val">₹28,600</div></div>
+          <div><div class="cs-label">Current</div><div class="cs-val">₹8,200</div></div>
+          <div><div class="cs-label">Discount</div><div class="cs-val" style="color:var(--coral)">-73%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PENNY INSIGHT -->
+  <div class="insight-card">
+    <div class="insight-penny">🐧</div>
+    <div class="insight-bubble" id="penny-insight">Loading Penny's read…</div>
+  </div>
+
+  <!-- BOOK CTA -->
+  <div class="book-cta">
+    <div class="book-cta-left">
+      <h3>₹21,400 round-trip · -61% off · Act in 82 min</h3>
+      <p>Price verified 4 minutes ago · Air India · Direct outbound · 25kg included · No self-transfer</p>
+    </div>
+    <button class="btn-book-main" onclick="window.open('#')">✈ Book on Google Flights →</button>
+  </div>
+
+</div><!-- /page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATA GENERATION
+═══════════════════════════════════════════════════════ */
+const ROUTES = {
+  'BOM-LHR': { label:'BOM → LHR', from:'Mumbai', to:'London', base:54800, current:21400, pct:61, airline:'Air India', low:21400, high:74200, points:847, saving:33400 },
+  'DEL-NRT': { label:'DEL → NRT', from:'Delhi',  to:'Tokyo',  base:58400, current:18700, pct:68, airline:'ANA',       low:18700, high:79200, points:712, saving:39700 },
+  'BOM-SIN': { label:'BOM → SIN', from:'Mumbai', to:'Singapore', base:28600, current:8200, pct:73, airline:'Singapore Airlines', low:8200, high:38400, points:934, saving:20400 },
+  'BLR-CDG': { label:'BLR → CDG', from:'Bangalore', to:'Paris', base:62400, current:24800, pct:62, airline:'Air France', low:24800, high:84200, points:623, saving:37600 },
+  'DEL-JFK': { label:'DEL → JFK', from:'Delhi', to:'New York', base:98200, current:52800, pct:46, airline:'Air India', low:52800, high:128000, points:541, saving:45400 },
+};
+
+let currentRouteKey = 'BOM-LHR';
+let currentRange = 90;
+let currentMonth = null;
+
+function genData(routeKey, days) {
+  const R = ROUTES[routeKey];
+  const now = new Date(2026, 3, 16); // April 16 2026
+  const pts = [];
+  const deals = [];
+  let seed = routeKey.charCodeAt(0) + routeKey.charCodeAt(4);
+  const rng = () => { seed = (seed * 16807 + 0) % 2147483647; return (seed - 1) / 2147483646; };
+
+  for (let i = days; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    // realistic price oscillation
+    const t = (days - i) / days;
+    const trend = Math.sin(t * Math.PI * 2.4) * R.base * 0.08;
+    const noise = (rng() - 0.5) * R.base * 0.15;
+    const seasonal = Math.sin(t * Math.PI * 4.8) * R.base * 0.05;
+    let price = Math.round(R.base + trend + noise + seasonal);
+    price = Math.max(Math.round(R.base * 0.6), Math.min(Math.round(R.base * 1.4), price));
+
+    // inject deal events at specific points
+    if (i === 0) price = R.current; // today's deal
+    if (i === 22) { price = Math.round(R.base * 0.52); deals.push({ idx: pts.length, price, pct: 48, type: 'common', date: new Date(d) }); }
+    if (i === 45) { price = Math.round(R.base * 0.38); deals.push({ idx: pts.length, price, pct: 62, type: 'rare', date: new Date(d) }); }
+    if (i === 71) { price = Math.round(R.base * 0.29); deals.push({ idx: pts.length, price, pct: 71, type: 'unique', date: new Date(d) }); }
+
+    pts.push({ date: new Date(d), price });
+  }
+  // today is a deal
+  deals.push({ idx: pts.length - 1, price: R.current, pct: R.pct, type: R.pct >= 70 ? 'unique' : R.pct >= 60 ? 'rare' : 'common', date: new Date(now), isToday: true });
+  return { pts, deals, baseline: R.base };
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN CHART
+═══════════════════════════════════════════════════════ */
+let mainData, mainDeals, mainBaseline;
+let mainSvg, mainX, mainY, mainW, mainH;
+const MARGIN = { top: 20, right: 60, bottom: 36, left: 20 };
+const COLORS = {
+  line: '#C9C9C4', baseline: '#6D28FF', deal: '#FF4E64',
+  today: '#D8FF3C', area: 'rgba(201,201,196,0.08)',
+  crosshair: 'rgba(11,11,15,0.25)'
+};
+
+function drawMainChart() {
+  const canvas = document.getElementById('main-chart');
+  const container = canvas.parentElement;
+  const totalW = container.clientWidth;
+  const totalH = 320;
+  canvas.width = totalW * devicePixelRatio;
+  canvas.height = totalH * devicePixelRatio;
+  canvas.style.width = totalW + 'px';
+  canvas.style.height = totalH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+
+  const W = totalW - MARGIN.left - MARGIN.right;
+  const H = totalH - MARGIN.top - MARGIN.bottom;
+  mainW = W; mainH = H;
+
+  const prices = mainData.map(d => d.price);
+  const minP = Math.min(...prices) * 0.92;
+  const maxP = Math.max(...prices) * 1.06;
+
+  const x = d3.scaleTime().domain(d3.extent(mainData, d => d.date)).range([0, W]);
+  const y = d3.scaleLinear().domain([minP, maxP]).range([H, 0]);
+  mainX = x; mainY = y;
+
+  ctx.save();
+  ctx.translate(MARGIN.left, MARGIN.top);
+
+  // grid lines
+  const yTicks = y.ticks(6);
+  ctx.strokeStyle = 'rgba(11,11,15,0.06)';
+  ctx.lineWidth = 1;
+  yTicks.forEach(t => {
+    const yPos = y(t);
+    ctx.beginPath(); ctx.moveTo(0, yPos); ctx.lineTo(W, yPos); ctx.stroke();
+  });
+
+  // x grid (months)
+  const xTicks = x.ticks(d3.timeMonth.every(1));
+  ctx.strokeStyle = 'rgba(11,11,15,0.05)';
+  xTicks.forEach(t => {
+    const xPos = x(t);
+    ctx.beginPath(); ctx.moveTo(xPos, 0); ctx.lineTo(xPos, H); ctx.stroke();
+  });
+
+  // area fill under price line
+  const areaGrad = ctx.createLinearGradient(0, 0, 0, H);
+  areaGrad.addColorStop(0, 'rgba(201,201,196,0.12)');
+  areaGrad.addColorStop(1, 'rgba(201,201,196,0.00)');
+  ctx.beginPath();
+  ctx.moveTo(x(mainData[0].date), y(mainData[0].price));
+  mainData.forEach(d => ctx.lineTo(x(d.date), y(d.price)));
+  ctx.lineTo(x(mainData[mainData.length - 1].date), H);
+  ctx.lineTo(x(mainData[0].date), H);
+  ctx.closePath();
+  ctx.fillStyle = areaGrad;
+  ctx.fill();
+
+  // price line
+  ctx.beginPath();
+  ctx.strokeStyle = COLORS.line;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  mainData.forEach((d, i) => {
+    i === 0 ? ctx.moveTo(x(d.date), y(d.price)) : ctx.lineTo(x(d.date), y(d.price));
+  });
+  ctx.stroke();
+
+  // baseline dashed
+  ctx.beginPath();
+  ctx.strokeStyle = COLORS.baseline;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 5]);
+  ctx.moveTo(0, y(mainBaseline));
+  ctx.lineTo(W, y(mainBaseline));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // baseline label
+  ctx.font = `700 10px 'JetBrains Mono', monospace`;
+  ctx.fillStyle = COLORS.baseline;
+  ctx.textAlign = 'right';
+  ctx.fillText('BASELINE ₹' + (mainBaseline/1000).toFixed(0) + 'k', W - 4, y(mainBaseline) - 6);
+
+  // deal event markers
+  mainDeals.forEach(deal => {
+    const dx = x(deal.date), dy = y(deal.price);
+    const isToday = deal.isToday;
+    const col = isToday ? COLORS.today : COLORS.deal;
+
+    // vertical drop line from baseline to deal price
+    ctx.beginPath();
+    ctx.strokeStyle = col + '60';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.moveTo(dx, y(mainBaseline));
+    ctx.lineTo(dx, dy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // deal dot
+    ctx.beginPath();
+    ctx.arc(dx, dy, isToday ? 8 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.strokeStyle = '#0B0B0F';
+    ctx.lineWidth = isToday ? 3 : 2;
+    ctx.stroke();
+
+    // deal label badge
+    const label = `-${deal.pct}%`;
+    ctx.font = `800 10px 'JetBrains Mono', monospace`;
+    const tw = ctx.measureText(label).width;
+    const bx = dx - tw / 2 - 6, by = dy - 30, bw = tw + 12, bh = 18;
+    ctx.fillStyle = col;
+    ctx.strokeStyle = '#0B0B0F';
+    ctx.lineWidth = 2;
+    roundRect(ctx, bx, by, bw, bh, 5);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isToday ? '#0B0B0F' : '#fff';
+    ctx.fillText(label, dx, by + 12);
+    ctx.textAlign = 'center';
+  });
+
+  // y-axis labels
+  ctx.fillStyle = COLORS.line;
+  ctx.font = `700 10px 'JetBrains Mono', monospace`;
+  ctx.textAlign = 'right';
+  yTicks.forEach(t => {
+    ctx.fillStyle = 'rgba(11,11,15,0.4)';
+    ctx.fillText('₹' + Math.round(t / 1000) + 'k', -6, y(t) + 4);
+  });
+
+  // x-axis labels
+  ctx.textAlign = 'center';
+  xTicks.forEach(t => {
+    ctx.fillStyle = 'rgba(11,11,15,0.4)';
+    ctx.font = `700 10px 'JetBrains Mono', monospace`;
+    ctx.fillText(t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), x(t), H + 22);
+  });
+
+  ctx.restore();
+
+  // store for hover
+  window._chartCtx = ctx;
+  window._chartData = mainData;
+  window._chartDeals = mainDeals;
+  window._chartBaseline = mainBaseline;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* ─── CROSSHAIR + TOOLTIP ───────────────────────────────── */
+const canvas = document.getElementById('main-chart');
+canvas.addEventListener('mousemove', onChartHover);
+canvas.addEventListener('mouseleave', () => {
+  document.getElementById('tooltip').style.opacity = '0';
+  redrawMain();
+});
+
+function onChartHover(e) {
+  if (!mainX || !mainY) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left - MARGIN.left;
+  const my = e.clientY - rect.top - MARGIN.top;
+  if (mx < 0 || mx > mainW || my < 0 || my > mainH) {
+    document.getElementById('tooltip').style.opacity = '0';
+    return;
+  }
+  // find nearest data point
+  const xDate = mainX.invert(mx);
+  let nearest = mainData[0], nearestIdx = 0;
+  mainData.forEach((d, i) => {
+    if (Math.abs(d.date - xDate) < Math.abs(nearest.date - xDate)) { nearest = d; nearestIdx = i; }
+  });
+
+  redrawMain(nearest, nearestIdx);
+  showTooltip(e, nearest, nearestIdx, rect);
+}
+
+function redrawMain(highlight, highlightIdx) {
+  const ctx = window._chartCtx;
+  if (!ctx) return;
+  // full redraw is expensive; use overlay approach
+  // just re-call drawMainChart and add crosshair on top
+  drawMainChart();
+  if (!highlight) return;
+
+  const canv = document.getElementById('main-chart');
+  const c2 = canv.getContext('2d');
+  c2.save();
+  c2.scale(devicePixelRatio, devicePixelRatio);
+  c2.translate(MARGIN.left, MARGIN.top);
+
+  const dx = mainX(highlight.date);
+  const dy = mainY(highlight.price);
+
+  // vertical crosshair
+  c2.beginPath();
+  c2.strokeStyle = 'rgba(11,11,15,0.2)';
+  c2.lineWidth = 1;
+  c2.setLineDash([4, 4]);
+  c2.moveTo(dx, 0); c2.lineTo(dx, mainH); c2.stroke();
+  c2.setLineDash([]);
+
+  // horizontal crosshair
+  c2.beginPath();
+  c2.strokeStyle = 'rgba(11,11,15,0.15)';
+  c2.lineWidth = 1;
+  c2.moveTo(0, dy); c2.lineTo(mainW, dy); c2.stroke();
+
+  // hover dot
+  c2.beginPath();
+  c2.arc(dx, dy, 5, 0, Math.PI * 2);
+  c2.fillStyle = '#fff';
+  c2.fill();
+  c2.strokeStyle = '#0B0B0F';
+  c2.lineWidth = 2;
+  c2.stroke();
+
+  c2.restore();
+}
+
+function showTooltip(e, point, idx, rect) {
+  const tt = document.getElementById('tooltip');
+  const R = ROUTES[currentRouteKey];
+  const pctOff = Math.round((1 - point.price / mainBaseline) * 100);
+  const deal = mainDeals.find(d => Math.abs(d.date - point.date) < 86400000);
+  const fmt = v => '₹' + v.toLocaleString('en-IN');
+  const dateStr = point.date.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+
+  let html = `<div class="tooltip-date">${dateStr}</div>`;
+  html += `<div class="tooltip-row"><span class="tooltip-key">Fare</span><span class="tooltip-val">${fmt(point.price)}</span></div>`;
+  html += `<div class="tooltip-row"><span class="tooltip-key">Baseline</span><span class="tooltip-val">${fmt(Math.round(mainBaseline))}</span></div>`;
+  html += `<div class="tooltip-row"><span class="tooltip-key">vs baseline</span><span class="tooltip-val" style="color:${pctOff>0?'var(--coral)':'var(--success)'}">${pctOff > 0 ? '-' : '+'}${Math.abs(pctOff)}%</span></div>`;
+  if (deal) {
+    html += `<div class="tooltip-deal">🔥 Deal detected by Penny — ${deal.type.toUpperCase()}</div>`;
+  }
+  tt.innerHTML = html;
+
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const ttW = 220, ttH = 110;
+  let left = mx + 16, top = my - ttH / 2;
+  if (left + ttW > rect.width) left = mx - ttW - 10;
+  if (top < 0) top = 4;
+  tt.style.left = left + 'px';
+  tt.style.top = top + 'px';
+  tt.style.opacity = '1';
+}
+
+/* ─── OVERVIEW SPARKLINE ────────────────────────────────── */
+function drawOverview() {
+  const canv = document.getElementById('overview-chart');
+  const totalW = canv.parentElement.clientWidth - 48;
+  const totalH = 48;
+  canv.width = totalW * devicePixelRatio;
+  canv.height = totalH * devicePixelRatio;
+  canv.style.width = totalW + 'px';
+  canv.style.height = totalH + 'px';
+  const ctx = canv.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+
+  // use full 365-day data for context
+  const fullData = genData(currentRouteKey, 365).pts;
+  const prices = fullData.map(d => d.price);
+  const minP = Math.min(...prices) * 0.95;
+  const maxP = Math.max(...prices) * 1.05;
+  const x = d3.scaleTime().domain(d3.extent(fullData, d => d.date)).range([0, totalW]);
+  const y = d3.scaleLinear().domain([minP, maxP]).range([totalH - 4, 4]);
+
+  // area
+  const g = ctx.createLinearGradient(0, 0, 0, totalH);
+  g.addColorStop(0, 'rgba(201,201,196,0.2)');
+  g.addColorStop(1, 'rgba(201,201,196,0)');
+  ctx.beginPath();
+  ctx.moveTo(x(fullData[0].date), y(fullData[0].price));
+  fullData.forEach(d => ctx.lineTo(x(d.date), y(d.price)));
+  ctx.lineTo(x(fullData[fullData.length-1].date), totalH);
+  ctx.lineTo(x(fullData[0].date), totalH);
+  ctx.fillStyle = g; ctx.fill();
+
+  // line
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(201,201,196,0.6)'; ctx.lineWidth = 1.5;
+  fullData.forEach((d, i) => i === 0 ? ctx.moveTo(x(d.date), y(d.price)) : ctx.lineTo(x(d.date), y(d.price)));
+  ctx.stroke();
+
+  // baseline
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(109,40,255,0.4)'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+  ctx.moveTo(0, y(mainBaseline)); ctx.lineTo(totalW, y(mainBaseline)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // current window highlight
+  const cutoff = new Date(2026,3,16); cutoff.setDate(cutoff.getDate() - currentRange);
+  const winX = x(cutoff);
+  ctx.fillStyle = 'rgba(216,255,60,0.15)';
+  ctx.strokeStyle = 'rgba(216,255,60,0.6)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.rect(winX, 0, totalW - winX, totalH);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(winX, 0); ctx.lineTo(winX, totalH);
+  ctx.stroke();
+}
+
+/* ─── COMPARE SPARKLINES ────────────────────────────────── */
+function drawCompare(canvasId, routeKey) {
+  const canv = document.getElementById(canvasId);
+  const W = canv.parentElement.clientWidth - 36;
+  const H = 100;
+  canv.width = W * devicePixelRatio; canv.height = H * devicePixelRatio;
+  canv.style.width = W + 'px'; canv.style.height = H + 'px';
+  const ctx = canv.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const data = genData(routeKey, 90);
+  const pts = data.pts;
+  const prices = pts.map(d => d.price);
+  const minP = Math.min(...prices) * 0.9, maxP = Math.max(...prices) * 1.08;
+  const x = d3.scaleTime().domain(d3.extent(pts, d => d.date)).range([0, W]);
+  const y = d3.scaleLinear().domain([minP, maxP]).range([H - 4, 4]);
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(201,201,196,0.15)'); g.addColorStop(1, 'rgba(201,201,196,0)');
+  ctx.beginPath();
+  pts.forEach((d, i) => i === 0 ? ctx.moveTo(x(d.date), y(d.price)) : ctx.lineTo(x(d.date), y(d.price)));
+  ctx.lineTo(x(pts[pts.length-1].date), H); ctx.lineTo(x(pts[0].date), H);
+  ctx.fillStyle = g; ctx.fill();
+
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(201,201,196,0.7)'; ctx.lineWidth = 1.5;
+  pts.forEach((d, i) => i === 0 ? ctx.moveTo(x(d.date), y(d.price)) : ctx.lineTo(x(d.date), y(d.price)));
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(109,40,255,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
+  ctx.moveTo(0, y(data.baseline)); ctx.lineTo(W, y(data.baseline)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // deal dot at end
+  const last = pts[pts.length-1];
+  ctx.beginPath(); ctx.arc(x(last.date), y(last.price), 5, 0, Math.PI*2);
+  ctx.fillStyle = '#D8FF3C'; ctx.fill();
+  ctx.strokeStyle = '#0B0B0F'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+/* ─── MONTH TABS ────────────────────────────────────────── */
+function buildMonthTabs() {
+  const months = [];
+  const now = new Date(2026, 3, 16);
+  for (let i = 5; i >= -2; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(d);
+  }
+  const container = document.getElementById('month-tabs');
+  container.innerHTML = months.map((m, i) => {
+    const label = m.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+    const hasDeal = [0, 2, 5, 7].includes(i);
+    const isCur = i === 5;
+    return `<div class="month-tab${isCur ? ' active' : ''}" onclick="selectMonth(this,'${m.toISOString()}')">
+      ${label}${hasDeal ? '<span class="tab-deal-dot"></span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function selectMonth(el, iso) {
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentMonth = new Date(iso);
+  // rebuild data filtered to that month if desired — for demo, just refresh chart annotation
+  updateAnnotation();
+}
+
+/* ─── DEAL EVENTS LIST ──────────────────────────────────── */
+function buildEventsList() {
+  const R = ROUTES[currentRouteKey];
+  const events = [
+    { type:'unique', date:'Today, 3:42 AM', airline:'Singapore Airlines', price: R.current, pct: R.pct, note:'Active now · expires in ~82 min' },
+    { type:'rare',   date:'25 Mar 2026',    airline:'Air India',           price: Math.round(R.base*0.52), pct:48, note:'Expired · 194 members booked' },
+    { type:'rare',   date:'2 Mar 2026',     airline:'British Airways',     price: Math.round(R.base*0.38), pct:62, note:'Expired · 87 members booked' },
+    { type:'unique', date:'4 Feb 2026',     airline:'Air India',           price: Math.round(R.base*0.29), pct:71, note:'Expired in 3h · 312 members booked' },
+  ];
+  const list = document.getElementById('events-list');
+  const typeEmoji = { unique:'⚡', rare:'🔥', common:'✓' };
+  const typeLabel = { unique:'UNIQUE', rare:'RARE', common:'COMMON' };
+  const pctClass = { unique:'pct-violet', rare:'pct-coral', common:'pct-lime' };
+  list.innerHTML = events.map(ev => `
+    <div class="event-row">
+      <div class="event-type ${ev.type}">${typeEmoji[ev.type]}</div>
+      <div class="event-body">
+        <div class="event-route">${R.label} · ${ev.airline}</div>
+        <div class="event-meta">${ev.date} · ${typeLabel[ev.type]} · ${ev.note}</div>
+      </div>
+      <div class="event-price">
+        <div class="event-price-main">₹${ev.price.toLocaleString('en-IN')}</div>
+        <div class="event-pct ${pctClass[ev.type]}">-${ev.pct}%</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ─── STATS ─────────────────────────────────────────────── */
+function updateStats() {
+  const R = ROUTES[currentRouteKey];
+  document.getElementById('stat-current').textContent = '₹' + R.current.toLocaleString('en-IN');
+  document.getElementById('stat-baseline').textContent = '₹' + R.base.toLocaleString('en-IN');
+  document.getElementById('stat-low').textContent = '₹' + R.low.toLocaleString('en-IN');
+  document.getElementById('stat-high').textContent = '₹' + R.high.toLocaleString('en-IN');
+  document.getElementById('stat-saving').textContent = '₹' + R.saving.toLocaleString('en-IN');
+  document.getElementById('stat-points').textContent = R.points.toLocaleString('en-IN');
+  document.getElementById('chart-title').textContent = R.label + ' · Economy · Round-trip';
+  const [from, to] = currentRouteKey.split('-');
+  document.querySelector('.route-title').innerHTML = `${from} <span class="arr">→</span> <span class="dest">${to}</span>`;
+  document.querySelector('.route-sub').textContent = `${R.from} to ${R.to} · Economy class · Round-trip · Rolling 90-day baseline`;
+}
+
+/* ─── ANNOTATION ─────────────────────────────────────────── */
+function updateAnnotation() {
+  const R = ROUTES[currentRouteKey];
+  const el = document.getElementById('chart-annotation');
+  el.innerHTML = `<strong>Penny's read on this chart:</strong> ${R.label} has been hovering around ₹${Math.round(R.base/1000)}k–₹${Math.round(R.base*1.3/1000)}k for 90 days. Today's price of ₹${R.current.toLocaleString('en-IN')} is the lowest we've ever recorded on this route — a ${R.pct}% drop below the rolling median. Red dots mark every deal Penny flagged. The dashed purple line is the 90-day baseline.`;
+  document.getElementById('penny-insight').innerHTML = `<strong>Should you book it?</strong> Yes, right now. The chart tells the whole story — this route has never been below ₹${Math.round(R.base*0.55/1000)}k in our dataset, and today it's at ₹${R.current.toLocaleString('en-IN')}. The baseline of ₹${R.base.toLocaleString('en-IN')} is built from ${R.points} fare snapshots over 90 days — it's rock solid. You're saving ₹${R.saving.toLocaleString('en-IN')} off what you'd normally pay. Book before the airline's pricing team wakes up.`;
+}
+
+/* ─── ROUTE SWITCHER ─────────────────────────────────────── */
+function switchRoute(btn) {
+  document.querySelectorAll('.route-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  currentRouteKey = btn.dataset.route;
+  rebuildAll();
+}
+
+function setRange(btn) {
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentRange = parseInt(btn.dataset.range);
+  rebuildAll();
+}
+
+function rebuildAll() {
+  const { pts, deals, baseline } = genData(currentRouteKey, currentRange);
+  mainData = pts; mainDeals = deals; mainBaseline = baseline;
+  updateStats();
+  drawMainChart();
+  drawOverview();
+  buildEventsList();
+  updateAnnotation();
+}
+
+/* ─── INIT ───────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  rebuildAll();
+  buildMonthTabs();
+  drawCompare('compare-chart-1', 'BLR-CDG');
+  drawCompare('compare-chart-2', 'BOM-SIN');
+});
+
+window.addEventListener('resize', () => {
+  drawMainChart();
+  drawOverview();
+  drawCompare('compare-chart-1', 'BLR-CDG');
+  drawCompare('compare-chart-2', 'BOM-SIN');
+});
+</script>
+</body>
+</html>

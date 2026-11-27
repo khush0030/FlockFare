@@ -4,6 +4,7 @@ import { getTripFeed } from "@/lib/supabase/trip-feed";
 import { Header } from "@/components/header";
 import { DealsFeed } from "@/components/deals-feed";
 import { TripFeed } from "@/components/trip-feed";
+import { SearchWidget } from "@/components/SearchWidget";
 import { ORIGINS } from "@/config/watchlist";
 
 export const metadata: Metadata = {
@@ -108,6 +109,9 @@ export default async function DealsPage() {
       </div>
 
       {/* ── FEED or TRIP FEED or EMPTY STATE ─────── */}
+      <div style={{ padding: "20px 16px 0" }}>
+        <SearchWidget />
+      </div>
       {totalDeals > 0 && <DealsFeed deals={deals} />}
       {hasTrips && <TripFeed trips={trips} />}
       {totalDeals === 0 && !hasTrips && (

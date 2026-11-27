@@ -27,6 +27,7 @@ if "NEXT_PUBLIC_SUPABASE_URL" in os.environ and "SUPABASE_URL" not in os.environ
 from db import expire_stale_deals
 from multi_city import fetch_active_trips, crawl_trip, expire_stale_mc_deals
 from baseline_routes import crawl_baselines
+from user_routes import crawl_user_routes
 
 logging.basicConfig(
     level=logging.INFO,
@@ -71,6 +72,14 @@ def main():
         logger.info(f"Baseline snapshots written: {written}")
     except Exception as e:
         logger.error(f"Baseline collection failed: {e}")
+        errors += 1
+
+    try:
+        logger.info("--- User watchlist routes ---")
+        u_written = crawl_user_routes(dry_run=args.dry_run)
+        logger.info(f"User-watchlist snapshots written: {u_written}")
+    except Exception as e:
+        logger.error(f"User-watchlist crawl failed: {e}")
         errors += 1
 
     if not args.dry_run:

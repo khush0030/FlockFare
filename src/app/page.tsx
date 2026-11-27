@@ -4,6 +4,7 @@ import { ORIGINS, DESTINATIONS } from "@/config/watchlist";
 import { getActiveDeals, type Deal } from "@/lib/supabase/deals";
 import { Header } from "@/components/header";
 import { HomeDeals } from "@/components/home-deals";
+import { SearchWidget } from "@/components/SearchWidget";
 import { EmailCapture } from "@/components/email-capture";
 import { PennySvg } from "@/components/penny-svg";
 
@@ -238,6 +239,9 @@ export default async function Home() {
             </p>
           </div>
           <HomeDeals deals={deals} />
+          <div style={{ marginTop: 32 }}>
+            <SearchWidget />
+          </div>
           <div style={{ textAlign: "center", marginTop: 36 }}>
             <Link href="/deals" className="btn btn-lime" style={{ fontSize: 14 }}>
               See all live deals →

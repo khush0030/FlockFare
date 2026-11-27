@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FlockFare Pro — Unlock every deal Penny finds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────────────── */
+:root{
+  --ink:#0B0B0F;--ink-soft:#1A1A22;--cream:#F6F3EC;--paper:#FFFFFF;
+  --violet:#6D28FF;--violet-deep:#2A1470;--violet-tint:#EFE6FF;
+  --lime:#D8FF3C;--lime-tint:#F3FFC7;
+  --coral:#FF4E64;--coral-tint:#FFE5ED;
+  --sun:#FFD166;--sun-tint:#FFF6D6;
+  --success:#00B775;--success-tint:#E6FBF3;
+  --g50:#FAFAF6;--g100:#F1F1EC;--g200:#E2E2DD;--g300:#C9C9C4;
+  --g400:#9C9C98;--g500:#6A6A67;--g600:#4A4A48;
+  --brut:6px 6px 0 var(--ink);--brut-sm:3px 3px 0 var(--ink);--brut-lg:10px 10px 0 var(--ink);
+  --ease:cubic-bezier(.2,.8,.2,1);--ease-s:cubic-bezier(.34,1.56,.64,1);
+  --fd:'Bricolage Grotesque',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+button{cursor:pointer;font-family:inherit;border:none;}
+a{text-decoration:none;color:inherit;}
+input,select{font-family:inherit;}
+
+/* ── NAV ─────────────────────────────────────────────────── */
+nav{position:sticky;top:0;z-index:300;background:var(--ink);border-bottom:4px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;}
+.nav-logo{font-family:var(--fd);font-weight:900;font-size:22px;color:var(--cream);letter-spacing:-.03em;}
+.nav-logo span{color:var(--lime);}
+.nav-links{display:flex;gap:28px;}
+.nav-links a{font-family:var(--fd);font-weight:700;font-size:14px;color:rgba(246,243,236,.6);transition:color .12s;}
+.nav-links a:hover{color:var(--lime);}
+.nav-cta{font-family:var(--fd);font-weight:700;font-size:13px;padding:9px 20px;border-radius:999px;background:var(--lime);color:var(--ink);border:3px solid var(--cream);box-shadow:3px 3px 0 var(--cream);transition:transform .12s,box-shadow .12s;cursor:pointer;}
+.nav-cta:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--cream);}
+
+/* ── HERO ─────────────────────────────────────────────────── */
+.hero{
+  background:var(--ink);
+  padding:80px 40px 0;
+  position:relative;overflow:hidden;
+  min-height:600px;
+  display:flex;align-items:flex-end;
+}
+.hero-noise{position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px;}
+.hero::before{content:'';position:absolute;top:-120px;right:-100px;width:500px;height:500px;background:var(--violet);opacity:.12;border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:300px;width:280px;height:280px;background:var(--lime);opacity:.06;border-radius:50%;}
+.hero-inner{max-width:1200px;width:100%;margin:0 auto;display:grid;grid-template-columns:1fr 440px;gap:40px;align-items:flex-end;position:relative;z-index:2;}
+
+.hero-left{padding-bottom:72px;}
+.hero-eyebrow{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--lime);margin-bottom:16px;}
+.hero-h1{font-family:var(--fd);font-weight:900;font-size:clamp(2.6rem,5.5vw,4.2rem);letter-spacing:-.04em;line-height:1.0;color:var(--cream);margin-bottom:20px;}
+.hero-h1 .hl-lime{color:var(--lime);}
+.hero-h1 .hl-coral{color:var(--coral);}
+.hero-sub{font-size:16px;color:rgba(246,243,236,.55);line-height:1.7;max-width:500px;margin-bottom:32px;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:28px;}
+
+.btn-hero{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--fd);font-weight:900;font-size:17px;
+  padding:16px 32px;border-radius:999px;
+  background:var(--lime);color:var(--ink);
+  border:4px solid var(--cream);
+  box-shadow:6px 6px 0 var(--cream);
+  transition:transform .12s var(--ease),box-shadow .12s;cursor:pointer;
+}
+.btn-hero:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 var(--cream);}
+.btn-hero:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--cream);}
+.btn-ghost-hero{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--fd);font-weight:700;font-size:15px;
+  padding:14px 24px;border-radius:999px;
+  background:transparent;color:rgba(246,243,236,.6);
+  border:3px solid rgba(246,243,236,.2);
+  transition:all .12s;cursor:pointer;
+}
+.btn-ghost-hero:hover{color:var(--cream);border-color:rgba(246,243,236,.4);}
+.hero-guarantee{font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.3);letter-spacing:.08em;}
+
+/* Hero pricing card (right) */
+.hero-price-card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  box-shadow:var(--brut-lg);overflow:hidden;
+  margin-bottom:0;
+  animation:card-rise .6s var(--ease-s) .2s both;
+}
+@keyframes card-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.hpc-head{background:var(--violet);padding:20px 22px;border-bottom:4px solid var(--ink);}
+.hpc-eyebrow{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.18em;color:rgba(255,255,255,.6);margin-bottom:6px;}
+.hpc-name{font-family:var(--fd);font-weight:900;font-size:28px;color:#fff;letter-spacing:-.02em;}
+
+/* billing toggle */
+.bill-toggle{display:flex;border:3px solid rgba(255,255,255,.2);border-radius:12px;overflow:hidden;margin:16px 0 0;}
+.bill-opt{flex:1;font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.08em;padding:9px 8px;text-align:center;cursor:pointer;transition:all .15s;border:none;background:transparent;color:rgba(255,255,255,.45);}
+.bill-opt.active{background:var(--lime);color:var(--ink);}
+
+.hpc-body{padding:22px;}
+.hpc-price{font-family:var(--fd);font-weight:900;font-size:52px;letter-spacing:-.04em;line-height:1;color:var(--ink);}
+.hpc-price .unit{font-size:18px;font-weight:400;color:var(--g500);margin-left:4px;}
+.hpc-was{font-family:var(--fm);font-size:12px;color:var(--g400);text-decoration:line-through;margin-top:4px;}
+.hpc-saving{display:inline-flex;align-items:center;gap:4px;font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:var(--lime);color:var(--ink);margin-top:6px;}
+.hpc-features{display:flex;flex-direction:column;gap:9px;margin:18px 0;}
+.hpc-feat{display:flex;align-items:center;gap:10px;font-size:14px;}
+.hpc-feat .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.ic-lime{background:var(--lime);color:var(--ink);}
+.ic-violet{background:var(--violet);color:#fff;}
+.btn-cta-card{
+  display:block;width:100%;
+  font-family:var(--fd);font-weight:900;font-size:16px;
+  padding:15px;border-radius:999px;text-align:center;
+  background:var(--violet);color:#fff;border:4px solid var(--ink);
+  box-shadow:var(--brut);transition:all .12s;cursor:pointer;
+  margin-bottom:10px;
+}
+.btn-cta-card:hover{transform:translate(-2px,-2px);box-shadow:var(--brut-lg);}
+.hpc-legal{font-family:var(--fm);font-size:10px;color:var(--g500);letter-spacing:.06em;text-align:center;line-height:1.6;}
+
+/* lime strip at bottom of hero */
+.hero-lime-bar{height:6px;background:var(--lime);border-top:4px solid var(--ink);}
+
+/* ── MISSED DEALS TICKER ──────────────────────────────────── */
+.missed-section{
+  background:var(--coral);
+  border-bottom:4px solid var(--ink);
+  padding:0 40px;
+  overflow:hidden;
+}
+.missed-inner{max-width:1200px;margin:0 auto;padding:20px 0;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.missed-label{font-family:var(--fm);font-size:11px;font-weight:800;letter-spacing:.14em;color:#fff;white-space:nowrap;flex-shrink:0;}
+.missed-scroll{flex:1;overflow:hidden;}
+.missed-track{display:flex;gap:16px;animation:scroll-left 24s linear infinite;width:max-content;}
+.missed-track:hover{animation-play-state:paused;}
+.missed-deal-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.06em;
+  padding:7px 14px;border-radius:999px;
+  background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.25);
+  white-space:nowrap;flex-shrink:0;
+}
+.missed-pct{font-weight:800;color:var(--lime);}
+@keyframes scroll-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.missed-cta{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.1em;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.3);white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s;}
+.missed-cta:hover{background:rgba(255,255,255,.25);}
+
+/* ── SECTION WRAP ────────────────────────────────────────── */
+.section{padding:80px 40px;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-eyebrow{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--violet);margin-bottom:10px;}
+.section-h2{font-family:var(--fd);font-weight:900;font-size:clamp(2rem,3.5vw,2.8rem);letter-spacing:-.035em;line-height:1.04;margin-bottom:10px;}
+.section-sub{font-size:16px;color:var(--g500);line-height:1.65;max-width:520px;}
+
+/* ── ROI CALCULATOR ──────────────────────────────────────── */
+.roi-section{background:var(--ink);}
+.roi-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;}
+.roi-left .section-h2{color:var(--cream);}
+.roi-left .section-sub{color:rgba(246,243,236,.5);}
+.roi-left .section-eyebrow{color:var(--lime);}
+.roi-card{background:var(--ink-soft);border:4px solid rgba(246,243,236,.12);border-radius:24px;padding:28px;}
+.roi-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:2px solid rgba(246,243,236,.08);}
+.roi-row:last-of-type{border-bottom:none;}
+.roi-label{font-size:14px;color:rgba(246,243,236,.6);}
+.roi-control input[type=range]{width:160px;accent-color:var(--lime);}
+.roi-value{font-family:var(--fd);font-weight:900;font-size:16px;color:var(--cream);min-width:80px;text-align:right;}
+.roi-result{
+  background:var(--lime);border:4px solid var(--ink);border-radius:16px;
+  padding:20px 22px;margin-top:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.roi-result-label{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(11,11,15,.5);}
+.roi-result-val{font-family:var(--fd);font-weight:900;font-size:32px;letter-spacing:-.03em;color:var(--ink);}
+.roi-note{font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.3);letter-spacing:.06em;margin-top:12px;text-align:center;}
+
+/* ── FEATURE GRID ────────────────────────────────────────── */
+.features-section{background:var(--g50);}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:40px;}
+.feat-card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:20px;
+  box-shadow:var(--brut);padding:24px 22px;
+  transition:transform .12s var(--ease),box-shadow .12s;
+}
+.feat-card:hover{transform:translate(-2px,-2px);box-shadow:var(--brut-lg);}
+.feat-icon{
+  width:52px;height:52px;border-radius:14px;border:3px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  margin-bottom:14px;
+}
+.feat-title{font-family:var(--fd);font-weight:900;font-size:17px;letter-spacing:-.02em;margin-bottom:6px;}
+.feat-desc{font-size:14px;color:var(--g500);line-height:1.6;}
+.feat-badge{display:inline-block;margin-top:10px;font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 10px;border-radius:999px;}
+.fb-lime{background:var(--lime);color:var(--ink);}
+.fb-violet{background:var(--violet);color:#fff;}
+.fb-coral{background:var(--coral);color:#fff;}
+.fb-sun{background:var(--sun);color:var(--ink);}
+
+/* ── COMPARE TABLE ───────────────────────────────────────── */
+.compare-section{background:var(--cream);}
+.compare-wrap{overflow-x:auto;margin-top:40px;}
+.compare-table{width:100%;border-collapse:collapse;border:4px solid var(--ink);border-radius:20px;overflow:hidden;}
+.compare-table th{background:var(--ink);color:var(--cream);font-family:var(--fd);font-weight:900;font-size:15px;padding:16px 20px;text-align:left;}
+.compare-table th:not(:first-child){text-align:center;}
+.compare-table th.pro-col{background:var(--violet);color:#fff;}
+.compare-table td{padding:14px 20px;font-size:14px;border-bottom:2px solid var(--g200);}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table td:not(:first-child){text-align:center;font-weight:700;}
+.compare-table tr:nth-child(even) td{background:var(--g50);}
+.check-yes{color:var(--success);font-size:16px;}
+.check-no{color:var(--g300);font-size:16px;}
+.check-pro{color:var(--violet);font-size:14px;font-family:var(--fm);font-weight:700;letter-spacing:.06em;}
+.row-category td{background:var(--ink)!important;color:var(--cream);font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:10px 20px;}
+.pro-col-cell{background:rgba(109,40,255,.05)!important;}
+
+/* ── SOCIAL PROOF ────────────────────────────────────────── */
+.proof-section{background:var(--ink);padding:80px 40px;}
+.proof-inner{max-width:1200px;margin:0 auto;}
+.proof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:40px;}
+.proof-card{background:var(--ink-soft);border:3px solid rgba(246,243,236,.1);border-radius:20px;padding:22px;transition:border-color .2s;}
+.proof-card:hover{border-color:rgba(246,243,236,.25);}
+.proof-header{display:flex;gap:12px;align-items:center;margin-bottom:14px;}
+.proof-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:12px;font-weight:700;border:2px solid rgba(246,243,236,.15);flex-shrink:0;}
+.proof-name{font-family:var(--fd);font-weight:700;font-size:14px;color:var(--cream);}
+.proof-handle{font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.35);margin-top:1px;}
+.proof-body{font-size:14px;color:rgba(246,243,236,.65);line-height:1.6;}
+.proof-body .hi{color:var(--lime);font-weight:600;}
+.proof-savings{margin-top:12px;padding:8px 12px;background:rgba(216,255,60,.1);border:1.5px solid rgba(216,255,60,.3);border-radius:8px;font-family:var(--fm);font-size:11px;font-weight:700;color:var(--lime);}
+.proof-eyebrow{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--lime);margin-bottom:10px;}
+
+/* ── FAQ ─────────────────────────────────────────────────── */
+.faq-section{background:var(--cream);}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px;}
+@media(max-width:700px){.faq-grid{grid-template-columns:1fr;}}
+.faq-item{background:var(--paper);border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:var(--brut-sm);cursor:pointer;transition:box-shadow .12s;}
+.faq-item:hover{box-shadow:var(--brut);}
+.faq-q{font-family:var(--fd);font-weight:700;font-size:15px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.faq-arrow{font-size:18px;transition:transform .2s;flex-shrink:0;}
+.faq-item.open .faq-arrow{transform:rotate(45deg);}
+.faq-a{font-size:14px;color:var(--g500);line-height:1.65;padding:0 18px 16px;display:none;}
+.faq-item.open .faq-a{display:block;}
+
+/* ── FINAL CTA ───────────────────────────────────────────── */
+.final-cta{
+  background:var(--violet);
+  border-top:4px solid var(--ink);
+  padding:80px 40px;
+  position:relative;overflow:hidden;
+}
+.final-cta::before{content:'';position:absolute;top:-100px;right:-80px;width:400px;height:400px;background:rgba(255,255,255,.06);border-radius:50%;}
+.final-cta::after{content:'';position:absolute;bottom:-60px;left:80px;width:200px;height:200px;background:var(--lime);opacity:.1;border-radius:50%;}
+.final-inner{max-width:760px;margin:0 auto;text-align:center;position:relative;z-index:2;}
+.final-inner h2{font-family:var(--fd);font-weight:900;font-size:clamp(2.2rem,4vw,3.2rem);letter-spacing:-.04em;color:#fff;line-height:1.04;margin-bottom:14px;}
+.final-inner p{font-size:16px;color:rgba(255,255,255,.65);line-height:1.65;margin-bottom:32px;}
+.final-price-row{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap;}
+.fp-option{text-align:center;}
+.fp-amount{font-family:var(--fd);font-weight:900;font-size:38px;color:#fff;letter-spacing:-.03em;line-height:1;}
+.fp-period{font-family:var(--fm);font-size:12px;color:rgba(255,255,255,.45);margin-top:3px;letter-spacing:.1em;}
+.fp-note{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.3);margin-top:2px;letter-spacing:.06em;}
+.fp-sep{font-family:var(--fm);font-size:12px;color:rgba(255,255,255,.2);letter-spacing:.1em;}
+.btn-final{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--fd);font-weight:900;font-size:18px;
+  padding:18px 40px;border-radius:999px;
+  background:var(--lime);color:var(--ink);
+  border:4px solid var(--ink);box-shadow:var(--brut-lg);
+  transition:all .12s;cursor:pointer;
+}
+.btn-final:hover{transform:translate(-3px,-3px);box-shadow:12px 12px 0 var(--ink);}
+.final-guarantee{margin-top:16px;font-family:var(--fm);font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.08em;}
+
+/* ── STICKY BAR ──────────────────────────────────────────── */
+.sticky-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--ink);border-top:4px solid var(--lime);
+  padding:14px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  transform:translateY(100%);transition:transform .3s var(--ease);
+}
+.sticky-bar.visible{transform:translateY(0);}
+.sticky-bar-text{font-family:var(--fd);font-weight:700;font-size:15px;color:var(--cream);}
+.sticky-bar-text span{color:var(--lime);}
+.sticky-bar-sub{font-family:var(--fm);font-size:11px;color:rgba(246,243,236,.4);margin-top:2px;letter-spacing:.06em;}
+.sticky-bar-right{display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.sticky-price{font-family:var(--fd);font-weight:900;font-size:20px;color:var(--cream);letter-spacing:-.02em;}
+.sticky-price .per{font-size:13px;font-weight:400;color:rgba(246,243,236,.4);}
+.btn-sticky{font-family:var(--fd);font-weight:900;font-size:14px;padding:11px 24px;border-radius:999px;background:var(--lime);color:var(--ink);border:3px solid var(--cream);box-shadow:3px 3px 0 var(--cream);transition:all .12s;cursor:pointer;}
+.btn-sticky:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--cream);}
+
+/* ── MISC ────────────────────────────────────────────────── */
+.divider{height:4px;background:var(--lime);border-top:4px solid var(--ink);}
+.early-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.12em;
+  padding:6px 14px;border-radius:999px;
+  background:var(--coral);color:#fff;margin-bottom:20px;
+}
+.timer-row{display:flex;gap:6px;align-items:center;margin-top:16px;}
+.timer-block{background:var(--ink);color:var(--lime);font-family:var(--fm);font-size:16px;font-weight:800;padding:6px 10px;border-radius:8px;min-width:38px;text-align:center;border:2px solid rgba(246,243,236,.2);font-variant-numeric:tabular-nums;}
+.timer-sep{color:rgba(246,243,236,.4);font-size:18px;font-weight:900;}
+.timer-label{font-family:var(--fm);font-size:10px;color:rgba(246,243,236,.3);letter-spacing:.1em;margin-top:12px;}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr;}.hero-price-card{display:none;}.roi-inner{grid-template-columns:1fr;}.sticky-bar{padding:12px 20px;}}
+@media(max-width:768px){nav{padding:0 20px;}.nav-links{display:none;}.section{padding:56px 20px;}.proof-section{padding:56px 20px;}.final-cta{padding:60px 20px;}.missed-section{padding:0 20px;}.hero{padding:60px 20px 0;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Flock<span>Fare</span></div>
+  <div class="nav-links">
+    <a href="#">Deals</a>
+    <a href="#">How it works</a>
+    <a href="#compare">Compare plans</a>
+  </div>
+  <button class="nav-cta" onclick="scrollToCTA()">Get Pro →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-inner">
+
+    <!-- LEFT -->
+    <div class="hero-left">
+      <div class="early-badge">⚡ Limited — Early flock pricing</div>
+      <div class="hero-eyebrow">✦ FlockFare Pro · Unlock everything</div>
+      <h1 class="hero-h1">
+        Every deal Penny finds.<br>
+        In your pocket<br>
+        <span class="hl-lime">before anyone else</span><br>
+        <span class="hl-coral">gets there.</span>
+      </h1>
+      <p class="hero-sub">Free members get alerts 4 hours after Pro. On mistake fares that expire in 2 hours, that's not a delay — that's a miss. Upgrade once. Save ₹40,000+ every year.</p>
+      <div class="hero-actions">
+        <button class="btn-hero" onclick="scrollToCTA()">⚡ Upgrade to Pro · ₹799/year</button>
+        <button class="btn-ghost-hero" onclick="document.getElementById('compare').scrollIntoView({behavior:'smooth'})">Compare plans →</button>
+      </div>
+      <div class="hero-guarantee">✓ 7-day money-back · ✓ Cancel anytime · ✓ No hidden fees · ✓ GST included</div>
+
+      <!-- Timer -->
+      <div class="timer-label">EARLY PRICING ENDS IN</div>
+      <div class="timer-row">
+        <div class="timer-block" id="t-d">04</div><span class="timer-sep">:</span>
+        <div class="timer-block" id="t-h">11</div><span class="timer-sep">:</span>
+        <div class="timer-block" id="t-m">22</div><span class="timer-sep">:</span>
+        <div class="timer-block" id="t-s">00</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Pricing card -->
+    <div class="hero-price-card">
+      <div class="hpc-head">
+        <div class="hpc-eyebrow">✦ PRO BIRD PLAN</div>
+        <div class="hpc-name">FlockFare Pro</div>
+        <div class="bill-toggle">
+          <button class="bill-opt" id="bo-m" onclick="setBilling('monthly')">Monthly</button>
+          <button class="bill-opt active" id="bo-y" onclick="setBilling('yearly')">Yearly · save 33%</button>
+        </div>
+      </div>
+      <div class="hpc-body">
+        <div class="hpc-price" id="hpc-price">₹799<span class="unit">/year</span></div>
+        <div class="hpc-was" id="hpc-was">₹1,188 if billed monthly</div>
+        <div class="hpc-saving" id="hpc-saving">You save ₹389 vs monthly</div>
+        <div class="hpc-features">
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>Instant alerts — no 4h delay</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>All deal types inc. mistake fares</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>Business &amp; first class deals</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>Unlimited home airports</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>Unlimited custom routes</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>Hotel deal alerts</div>
+          <div class="hpc-feat"><span class="ic ic-lime">✓</span>90-day price history charts</div>
+          <div class="hpc-feat"><span class="ic ic-violet">★</span>Priority support from Penny</div>
+        </div>
+        <button class="btn-cta-card" onclick="checkout()">Upgrade now →</button>
+        <div class="hpc-legal">7-day money-back guarantee · GST included · Cancel anytime via your account settings</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="hero-lime-bar"></div>
+
+<!-- MISSED DEALS TICKER -->
+<div class="missed-section">
+  <div class="missed-inner">
+    <div class="missed-label">🔐 PRO MEMBERS ONLY THIS WEEK</div>
+    <div class="missed-scroll">
+      <div class="missed-track" id="missed-track">
+        <!-- injected by JS, doubled for seamless loop -->
+      </div>
+    </div>
+    <button class="missed-cta" onclick="scrollToCTA()">Unlock all →</button>
+  </div>
+</div>
+
+<!-- ROI CALCULATOR -->
+<section class="section roi-section">
+  <div class="section-inner">
+    <div class="roi-inner">
+      <div class="roi-left">
+        <div class="section-eyebrow">✦ Do the math</div>
+        <h2 class="section-h2" style="color:var(--cream)">One trip pays for a whole year.</h2>
+        <p class="section-sub">The average FlockFare Pro member saves ₹62,000 in year one. Adjust the sliders to see your own ROI.</p>
+      </div>
+
+      <div>
+        <div class="roi-card">
+          <div class="roi-row">
+            <div class="roi-label">Trips I take per year</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="range" min="1" max="10" value="3" id="trips-slider" oninput="calcROI()"/>
+              <div class="roi-value" id="trips-val">3 trips</div>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-label">Avg. discount I'd catch</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="range" min="30" max="75" value="55" step="5" id="disc-slider" oninput="calcROI()"/>
+              <div class="roi-value" id="disc-val">55%</div>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-label">Avg. ticket I'd normally pay</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="range" min="15000" max="150000" value="45000" step="5000" id="price-slider" oninput="calcROI()"/>
+              <div class="roi-value" id="price-val">₹45k</div>
+            </div>
+          </div>
+
+          <div class="roi-result">
+            <div>
+              <div class="roi-result-label">Estimated annual savings</div>
+              <div class="roi-result-val" id="roi-result">₹74,250</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="roi-result-label">Pro costs you</div>
+              <div style="font-family:var(--fd);font-weight:900;font-size:20px;color:var(--ink);">₹799</div>
+              <div style="font-family:var(--fm);font-size:10px;color:rgba(11,11,15,.5);margin-top:2px;letter-spacing:.08em;">ROI: <span id="roi-multiple" style="font-weight:800;">93x</span></div>
+            </div>
+          </div>
+          <div class="roi-note">Based on your inputs · Actual savings depend on deal availability</div>
+        </div>
+        <div style="margin-top:14px;text-align:center;">
+          <button style="font-family:var(--fd);font-weight:900;font-size:15px;padding:13px 30px;border-radius:999px;background:var(--lime);color:var(--ink);border:4px solid var(--cream);box-shadow:5px 5px 0 var(--cream);cursor:pointer;transition:all .12s;" onclick="scrollToCTA()" onmouseover="this.style.transform='translate(-2px,-2px)'" onmouseout="this.style.transform=''">Start saving →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section">
+  <div class="section-inner">
+    <div class="section-eyebrow">✦ What Pro unlocks</div>
+    <h2 class="section-h2">8 features. 0 excuses.</h2>
+    <p class="section-sub">Every feature Pro unlocks is designed around one thing: getting you the deal before it disappears.</p>
+    <div class="features-grid">
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--lime);">⚡</div>
+        <div class="feat-title">Instant alerts</div>
+        <div class="feat-desc">Free members get alerts 4 hours after Pro. Mistake fares expire in 2. On free, you're always too late for the best ones.</div>
+        <span class="feat-badge fb-lime">THE BIG ONE</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--violet-tint);">🔐</div>
+        <div class="feat-title">Mistake fares (priority)</div>
+        <div class="feat-desc">The rarest, wildest deals — pricing errors that vanish in hours. Pro members are first in. Free members never see them at all.</div>
+        <span class="feat-badge fb-violet">UNIQUE DEALS ONLY</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--violet);" style="color:#fff">💼</div>
+        <div class="feat-title">Business & first class</div>
+        <div class="feat-desc">When Singapore Airlines drops a business class fare from BLR to SIN by 71%, you want to know. Free plan only shows economy.</div>
+        <span class="feat-badge fb-violet">PREMIUM CABINS</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--sun-tint);">🏠</div>
+        <div class="feat-title">Unlimited home airports</div>
+        <div class="feat-desc">Free is limited to 1 airport. If you travel from BOM and your family flies from DEL, Pro covers every city you call home.</div>
+        <span class="feat-badge fb-sun">UNLIMITED</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--lime-tint);">✈</div>
+        <div class="feat-title">Unlimited custom routes</div>
+        <div class="feat-desc">Free gets 3. Pro gets unlimited. Watch BOM → GRU, DEL → AMS, BLR → HND — any specific route Penny doesn't cover by default.</div>
+        <span class="feat-badge fb-lime">UNLIMITED</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--coral-tint);">🏨</div>
+        <div class="feat-title">Hotel deal alerts</div>
+        <div class="feat-desc">Penny watches hotel prices too. Flash sales and drastic rate drops on curated properties across your watched destinations.</div>
+        <span class="feat-badge fb-coral">PRO EXCLUSIVE</span>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--g100);">📊</div>
+        <div class="feat-title">90-day price charts</div>
+        <div class="feat-desc">Every deal comes with a full 90-day fare chart so you can see exactly how exceptional the price really is — not just a crossed-out number.</div>
+        <span class="feat-badge fb-lime">FULL HISTORY</span>
+      </div>
+
+      <div class="feat-card" style="background:var(--ink);border-color:var(--ink);">
+        <div class="feat-icon" style="background:rgba(216,255,60,.15);font-size:28px;">🐧</div>
+        <div class="feat-title" style="color:var(--cream);">Priority Penny support</div>
+        <div class="feat-desc" style="color:rgba(246,243,236,.5);">Questions about a deal? Penny (and the team) respond to Pro members first. Usually within the hour on urgent deals.</div>
+        <span class="feat-badge" style="background:var(--lime);color:var(--ink);">PENNY-POWERED</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE TABLE -->
+<section class="section compare-section" id="compare">
+  <div class="section-inner">
+    <div class="section-eyebrow">✦ Full comparison</div>
+    <h2 class="section-h2">Free vs Pro — side by side.</h2>
+    <p class="section-sub">No marketing speak. Every row is a real feature, every cell is accurate.</p>
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:40%">Feature</th>
+            <th style="width:20%">Free</th>
+            <th class="pro-col" style="width:20%">⚡ Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-category"><td colspan="3">Alerts & timing</td></tr>
+          <tr><td>Alert speed</td><td>4h delay</td><td class="pro-col-cell check-pro">INSTANT</td></tr>
+          <tr><td>Common deals (40%+ off)</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Rare deals (60%+ off)</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Unique / mistake fares (70%+)</td><td class="check-no">✗</td><td class="pro-col-cell check-pro">PRIORITY ACCESS</td></tr>
+          <tr><td>Business class deals</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>First class deals</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Hotel deal alerts</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+
+          <tr class="row-category"><td colspan="3">Personalisation</td></tr>
+          <tr><td>Home airports</td><td>1 airport</td><td class="pro-col-cell check-pro">UNLIMITED</td></tr>
+          <tr><td>Custom watched routes</td><td>3 routes</td><td class="pro-col-cell check-pro">UNLIMITED</td></tr>
+          <tr><td>Destination filters</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Cabin class filter</td><td>Economy only</td><td class="pro-col-cell check-pro">ALL CLASSES</td></tr>
+          <tr><td>Alert threshold control</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Travel month filters</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+
+          <tr class="row-category"><td colspan="3">Data & insights</td></tr>
+          <tr><td>Live deals feed</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Price history chart</td><td>7 days</td><td class="pro-col-cell check-pro">90 DAYS</td></tr>
+          <tr><td>Price baseline data</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Savings tracker</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+
+          <tr class="row-category"><td colspan="3">Notifications</td></tr>
+          <tr><td>Email alerts</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Telegram alerts</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Browser push notifications</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>WhatsApp alerts</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+          <tr><td>Quiet hours + override</td><td class="check-yes">✓</td><td class="pro-col-cell check-yes">✓</td></tr>
+
+          <tr class="row-category"><td colspan="3">Support</td></tr>
+          <tr><td>Support response time</td><td>Best effort</td><td class="pro-col-cell check-pro">PRIORITY (&lt;1h)</td></tr>
+          <tr><td>Penny's personal notes</td><td class="check-no">✗</td><td class="pro-col-cell check-yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="proof-section">
+  <div class="proof-inner">
+    <div class="proof-eyebrow">✦ The flock speaks</div>
+    <h2 class="section-h2" style="color:var(--cream);margin-bottom:6px;">Real members. Real saves.</h2>
+    <p style="font-size:15px;color:rgba(246,243,236,.45);line-height:1.65;">We don't buy reviews. These are from Pro members who booked real flights.</p>
+    <div class="proof-grid">
+
+      <div class="proof-card">
+        <div class="proof-header">
+          <div class="proof-avatar" style="background:rgba(216,255,60,.15);color:var(--lime);">AK</div>
+          <div><div class="proof-name">Aryan Khanna</div><div class="proof-handle">@aryanfliesalot · BOM</div></div>
+        </div>
+        <p class="proof-body">Upgraded to Pro after missing a <span class="hi">BOM → LHR mistake fare</span> that free users got 4 hours too late. Next month I caught a BLR → NRT business class at -71%. The subscription paid for itself 49x in one booking.</p>
+        <div class="proof-savings">💰 ₹39,700 saved on one deal</div>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-header">
+          <div class="proof-avatar" style="background:rgba(255,78,100,.15);color:var(--coral);">RS</div>
+          <div><div class="proof-name">Riya Shah</div><div class="proof-handle">@riyatravels · DEL</div></div>
+        </div>
+        <p class="proof-body">I travel 6x a year for work. Pro is genuinely the best ₹799 I spend annually. <span class="hi">Caught a DEL → SFO business class at ₹1.1L</span> (usually ₹3.2L). That's more than 4 years of Pro in one booking.</p>
+        <div class="proof-savings">💰 ₹2,10,000 saved in one booking</div>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-header">
+          <div class="proof-avatar" style="background:rgba(109,40,255,.15);color:var(--violet);">PM</div>
+          <div><div class="proof-name">Priya Menon</div><div class="proof-handle">@wanderpriya · BLR</div></div>
+        </div>
+        <p class="proof-body">3 family trips this year — Paris, Bali, Tokyo. Total saved across all bookings? <span class="hi">₹1,84,000.</span> Pro costs ₹799. The math is almost embarrassing. Penny is the best employee my family has.</p>
+        <div class="proof-savings">💰 ₹1,84,000 saved across 3 family trips</div>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-header">
+          <div class="proof-avatar" style="background:rgba(255,209,102,.15);color:var(--sun);">DN</div>
+          <div><div class="proof-name">Dev Narayan</div><div class="proof-handle">@devnfly · IDR</div></div>
+        </div>
+        <p class="proof-body">Was skeptical of paying for flight alerts. Tried Pro for a month (₹99). <span class="hi">Caught a IDR → DXB deal at -68%</span> in week 1. Never looked back. The instant alerts are the real difference — everything good is gone by the time free users see it.</p>
+        <div class="proof-savings">💰 ₹18,400 saved in first week of Pro</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq-section">
+  <div class="section-inner">
+    <div class="section-eyebrow">✦ Questions</div>
+    <h2 class="section-h2">The ones everyone asks.</h2>
+    <div class="faq-grid" id="faq-grid"></div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="final-cta">
+  <div class="final-inner">
+    <div style="font-size:48px;margin-bottom:16px;">🐧</div>
+    <h2>Penny's waiting.<br>The deals aren't.</h2>
+    <p>Every hour you're on the free plan, you're getting alerts 4 hours too late. Pro members are already booking. Join them.</p>
+    <div class="final-price-row">
+      <div class="fp-option">
+        <div class="fp-amount">₹799</div>
+        <div class="fp-period">PER YEAR</div>
+        <div class="fp-note">Best value · save ₹389</div>
+      </div>
+      <div class="fp-sep">OR</div>
+      <div class="fp-option">
+        <div class="fp-amount" style="font-size:28px;">₹99</div>
+        <div class="fp-period">PER MONTH</div>
+        <div class="fp-note">No commitment</div>
+      </div>
+    </div>
+    <button class="btn-final" onclick="checkout()">⚡ Upgrade to Pro now →</button>
+    <div class="final-guarantee">✓ 7-day money-back guarantee · ✓ GST included · ✓ Cancel anytime · ✓ Razorpay secure checkout</div>
+  </div>
+</section>
+
+<!-- STICKY BAR -->
+<div class="sticky-bar" id="sticky-bar">
+  <div>
+    <div class="sticky-bar-text">⚡ FlockFare <span>Pro</span> — instant alerts, every deal</div>
+    <div class="sticky-bar-sub">You missed 6 Pro-only deals this month · Free members got them 4 hours too late</div>
+  </div>
+  <div class="sticky-bar-right">
+    <div class="sticky-price">₹799<span class="per">/year</span></div>
+    <button class="btn-sticky" onclick="scrollToCTA()">Upgrade →</button>
+  </div>
+</div>
+
+<script>
+/* ── MISSED DEALS TICKER ────────────────────────────────── */
+const MISSED = [
+  {route:'BLR → NRT',pct:71,price:'₹18,700',type:'Business'},
+  {route:'BOM → LHR',pct:61,price:'₹21,400',type:'Mistake fare'},
+  {route:'DEL → SFO',pct:58,price:'₹36,000',type:'Economy'},
+  {route:'BOM → SIN',pct:73,price:'₹8,200', type:'Mistake fare'},
+  {route:'DEL → AMS',pct:55,price:'₹24,800',type:'Economy'},
+  {route:'BLR → CDG',pct:62,price:'₹19,200',type:'Economy'},
+  {route:'BOM → YYZ',pct:48,price:'₹52,800',type:'Economy'},
+  {route:'DEL → ICN',pct:64,price:'₹14,900',type:'Business'},
+];
+const track = document.getElementById('missed-track');
+const html = MISSED.map(d =>
+  `<div class="missed-deal-chip">
+    ${d.route} · <span class="missed-pct">-${d.pct}%</span> · ${d.price} · ${d.type}
+  </div>`
+).join('');
+track.innerHTML = html + html; // double for seamless loop
+
+/* ── ROI CALCULATOR ─────────────────────────────────────── */
+function calcROI() {
+  const trips = parseInt(document.getElementById('trips-slider').value);
+  const disc  = parseInt(document.getElementById('disc-slider').value);
+  const price = parseInt(document.getElementById('price-slider').value);
+  const saving = Math.round(trips * (disc / 100) * price);
+  const roi = Math.round(saving / 799);
+  document.getElementById('trips-val').textContent = `${trips} trip${trips > 1 ? 's' : ''}`;
+  document.getElementById('disc-val').textContent = `${disc}%`;
+  document.getElementById('price-val').textContent = `₹${Math.round(price/1000)}k`;
+  document.getElementById('roi-result').textContent = '₹' + saving.toLocaleString('en-IN');
+  document.getElementById('roi-multiple').textContent = `${roi}x`;
+}
+calcROI();
+
+/* ── BILLING TOGGLE ─────────────────────────────────────── */
+function setBilling(type) {
+  const bom = document.getElementById('bo-m');
+  const boy = document.getElementById('bo-y');
+  const pp  = document.getElementById('hpc-price');
+  const pw  = document.getElementById('hpc-was');
+  const ps  = document.getElementById('hpc-saving');
+  if (type === 'yearly') {
+    pp.innerHTML = '₹799<span class="unit">/year</span>';
+    pw.textContent = '₹1,188 if billed monthly';
+    ps.textContent = 'You save ₹389 vs monthly';
+    boy.classList.add('active'); bom.classList.remove('active');
+  } else {
+    pp.innerHTML = '₹99<span class="unit">/month</span>';
+    pw.textContent = '₹799 if billed yearly';
+    ps.textContent = 'Save ₹389 by switching to annual';
+    bom.classList.add('active'); boy.classList.remove('active');
+  }
+}
+
+/* ── COUNTDOWN ──────────────────────────────────────────── */
+let totalSecs = 4 * 86400 + 11 * 3600 + 22 * 60;
+function tickTimer() {
+  if (totalSecs <= 0) return;
+  totalSecs--;
+  const d = Math.floor(totalSecs / 86400);
+  const h = Math.floor((totalSecs % 86400) / 3600);
+  const m = Math.floor((totalSecs % 3600) / 60);
+  const s = totalSecs % 60;
+  document.getElementById('t-d').textContent = String(d).padStart(2,'0');
+  document.getElementById('t-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('t-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('t-s').textContent = String(s).padStart(2,'0');
+}
+setInterval(tickTimer, 1000);
+
+/* ── FAQ ─────────────────────────────────────────────────── */
+const FAQS = [
+  {q:'Does Pro really get alerts 4 hours earlier?',a:'Yes. When Penny detects a deal, we push it to Pro members immediately. Free members receive the same alert 4 hours later. On mistake fares that expire in 2–3 hours, free users never see them before they\'re gone.'},
+  {q:'What if I don\'t save anything in my first 7 days?',a:'Full refund, no questions asked. Email Penny at penny@flockfare.com within 7 days of upgrading. We\'ll process the refund within 24 hours. No forms, no hoops.'},
+  {q:'How is FlockFare different from Google Flights?',a:'Google Flights shows you prices when you search. FlockFare watches prices for you 24/7 and alerts you the moment something exceptional happens — you never need to search. We link to Google Flights for the actual booking.'},
+  {q:'Can I cancel my Pro subscription anytime?',a:'Yes. Cancel from your account settings with one click. If you cancel mid-cycle on the annual plan, you keep Pro until the end of your billing period. No penalty.'},
+  {q:'Does Pro include GST?',a:'Yes. ₹799/year and ₹99/month are inclusive of 18% GST. No surprises at checkout. Razorpay handles the payment securely.'},
+  {q:'What are "mistake fares" exactly?',a:'Airline pricing errors — a zero dropped from a fare, a wrong currency conversion, a stale filing. They\'re 70%+ below the normal price and live for hours, not days. Airlines sometimes cancel them but are increasingly honoring them. Pro members get these first.'},
+  {q:'What\'s the difference between Common, Rare, and Unique deals?',a:'Common: 40–59% off, appear regularly. Rare: 60–69% off, appear a few times a month. Unique: 70%+ off, mistake fares and premium-cabin drops — very rare, very good. Free plan shows Common and some Rare. Pro shows everything.'},
+  {q:'Can I share my Pro with family?',a:'One Pro account covers one email. But each family member can have their own free account, and if you upgrade theirs too, it\'s just ₹799/person — less than one coffee a month per traveller in the family.'},
+];
+const faqGrid = document.getElementById('faq-grid');
+faqGrid.innerHTML = FAQS.map((f,i) =>
+  `<div class="faq-item" id="faq-${i}" onclick="toggleFAQ(${i})">
+    <div class="faq-q">${f.q}<span class="faq-arrow">+</span></div>
+    <div class="faq-a">${f.a}</div>
+  </div>`
+).join('');
+function toggleFAQ(i) {
+  document.getElementById(`faq-${i}`).classList.toggle('open');
+}
+
+/* ── STICKY BAR ON SCROLL ───────────────────────────────── */
+const stickyBar = document.getElementById('sticky-bar');
+window.addEventListener('scroll', () => {
+  stickyBar.classList.toggle('visible', window.scrollY > 500);
+});
+
+/* ── SCROLL TO CTA ──────────────────────────────────────── */
+function scrollToCTA() {
+  document.getElementById('final-cta').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── CHECKOUT ───────────────────────────────────────────── */
+function checkout() {
+  const btn = event?.target;
+  if (btn) { btn.textContent = 'Redirecting to Razorpay…'; btn.style.opacity = '.7'; }
+  setTimeout(() => { alert('Razorpay checkout would open here in production.'); if (btn) { btn.textContent = btn.classList.contains('btn-final') ? '⚡ Upgrade to Pro now →' : 'Upgrade now →'; btn.style.opacity = '1'; } }, 800);
+}
+</script>
+</body>
+</html>

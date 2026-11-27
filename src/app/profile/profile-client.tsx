@@ -6,7 +6,7 @@ import { Header } from "@/components/header";
 import { DOMESTIC_AIRPORTS } from "@/lib/airports";
 
 // ── Types ────────────────────────────────────────────────
-type TabId = "overview" | "saved" | "trips" | "alerts" | "bookings" | "plan" | "settings";
+type TabId = "overview" | "saved" | "trips" | "watched" | "alerts" | "bookings" | "plan" | "settings";
 type Billing = "monthly" | "yearly";
 
 export type ProfileData = {
@@ -78,6 +78,16 @@ export type ProfileData = {
     updates: boolean;
     analytics: boolean;
   };
+  watchedRoutes: {
+    id: string;
+    originCode: string;
+    destCode: string;
+    travelMonth: string | null;
+    minPctOff: number;
+    latestPriceInr: number | null;
+    latestFetchedAt: string | null;
+    createdAt: string;
+  }[];
   trips: {
     slug: string;
     label: string;
@@ -146,6 +156,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "saved", label: "Saved deals" },
   { id: "trips", label: "My trips" },
+  { id: "watched", label: "Watched routes" },
   { id: "alerts", label: "Alert history" },
   { id: "bookings", label: "Bookings tracked" },
   { id: "plan", label: "Plan & billing" },
@@ -282,6 +293,7 @@ export function ProfileClient({ data }: { data: ProfileData }) {
         {tab === "overview" && <OverviewTab data={data} switchTab={switchTab} copyRef={copyRef} />}
         {tab === "saved" && <SavedTab deals={data.savedDeals} />}
         {tab === "trips" && <TripsTab trips={data.trips} />}
+        {tab === "watched" && <WatchedTab routes={data.watchedRoutes} showToast={showToast} />}
         {tab === "alerts" && <AlertsTab deals={data.recentDeals} showToast={showToast} />}
         {tab === "bookings" && <BookingsTab bookings={data.bookings} stats={stats} />}
         {tab === "plan" && <PlanTab billing={billing} setBilling={setBilling} showToast={showToast} referralCode={user.referralCode} planTier={user.planTier} />}
@@ -1186,6 +1198,85 @@ function SavedDealRow({ d }: { d: ProfileData["savedDeals"][number] }) {
         )}
       </div>
     </div>
+  );
+}
+
+// ── WATCHED ROUTES ───────────────────────────────────────
+function WatchedTab({ routes: initialRoutes, showToast }: { routes: ProfileData["watchedRoutes"]; showToast: (m: string) => void }) {
+  const [routes, setRoutes] = useState(initialRoutes);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function remove(id: string) {
+    setBusy(id);
+    try {
+      const res = await fetch(`/api/watchlist?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        setRoutes((rs) => rs.filter((r) => r.id !== id));
+        showToast("Route removed");
+      } else {
+        showToast("Couldn't remove route");
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHead eyebrow="✦ WATCHED ROUTES" title={`${routes.length} of 10`} />
+      <div style={{ padding: "0 20px" }}>
+        {routes.length === 0 ? (
+          <div style={{ padding: "36px 0", textAlign: "center", fontFamily: fm, fontSize: 12, color: g400 }}>
+            No watched routes yet. Use the search on the home page and tap &quot;Alert me if this drops&quot;.
+          </div>
+        ) : (
+          routes.map((r) => (
+            <div
+              key={r.id}
+              style={{
+                padding: "14px 0",
+                borderBottom: `1px solid ${g100}`,
+                display: "grid",
+                gridTemplateColumns: "1fr auto",
+                gap: 8,
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <div style={{ fontFamily: fd, fontWeight: 800, fontSize: 14 }}>
+                  {r.originCode} → {r.destCode}
+                  {r.travelMonth ? ` · ${r.travelMonth}` : " · any month"}
+                </div>
+                <div style={{ fontFamily: fm, fontSize: 11, color: g500, marginTop: 2 }}>
+                  {r.latestPriceInr != null
+                    ? `Latest ${fmtFull(r.latestPriceInr)}`
+                    : "No fare cached yet"}
+                  {" · "}alert at −{r.minPctOff}%
+                </div>
+              </div>
+              <button
+                onClick={() => remove(r.id)}
+                disabled={busy === r.id}
+                style={{
+                  fontFamily: fm,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: ".08em",
+                  padding: "6px 12px",
+                  borderRadius: 999,
+                  border: `2px solid ${g300}`,
+                  background: "transparent",
+                  color: ink,
+                  cursor: "pointer",
+                }}
+              >
+                {busy === r.id ? "…" : "Remove"}
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+    </Card>
   );
 }
 

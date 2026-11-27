@@ -1,0 +1,323 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 0 0 2rem; }
+.tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.tab { padding: 7px 16px; border-radius: 999px; border: 0.5px solid var(--color-border-secondary); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all .15s; }
+.tab.active { background: #0B0B0F; color: #D8FF3C; border-color: #0B0B0F; }
+.panel { display: none; }
+.panel.active { display: block; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: .75rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: .75rem; }
+.card-row { display: flex; gap: 12px; margin-bottom: .75rem; flex-wrap: wrap; }
+.card.accent-lime { border-left: 3px solid #D8FF3C; }
+.card.accent-violet { border-left: 3px solid #6D28FF; }
+.card.accent-coral { border-left: 3px solid #FF4E64; }
+.card.accent-sun { border-left: 3px solid #FFD166; }
+.tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; margin-right: 4px; margin-bottom: 4px; }
+.tag-lime { background: #D8FF3C; color: #0B0B0F; }
+.tag-violet { background: #EFE6FF; color: #6D28FF; }
+.tag-coral { background: #FFE5ED; color: #FF4E64; }
+.tag-gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.tag-sun { background: #FFF6D6; color: #996A00; }
+h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: .4rem; }
+h3 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: .3rem; }
+p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: .5rem; }
+p:last-child { margin-bottom: 0; }
+.screen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.screen-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color .15s; }
+.screen-card:hover { border-color: var(--color-border-secondary); }
+.screen-top { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.screen-info { padding: 10px 12px; border-top: 0.5px solid var(--color-border-tertiary); }
+.screen-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.screen-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.flow-step { display: flex; align-items: flex-start; gap: 12px; padding: .75rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.flow-step:last-child { border-bottom: none; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: #0B0B0F; color: #D8FF3C; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-body h3 { font-size: 14px; }
+.step-body p { font-size: 13px; margin: 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.metric { background: var(--color-background-secondary); border-radius: 8px; padding: .75rem 1rem; }
+.metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-lbl { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; letter-spacing: .05em; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
+.badge-free { background: #EFE6FF; color: #6D28FF; }
+.badge-pro { background: #D8FF3C; color: #0B0B0F; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: .5rem .75rem; background: var(--color-background-secondary); border-radius: 8px; }
+.stack-row .key { color: var(--color-text-secondary); }
+.stack-row .val { font-weight: 500; color: var(--color-text-primary); }
+.penny { font-size: 40px; text-align: center; padding: 1rem 0; }
+</style>
+<div class="wrap">
+<h2 style="margin-bottom:.75rem">FlockFare — app blueprint</h2>
+<div class="tabs">
+  <div class="tab active" onclick="show('value')">Value prop</div>
+  <div class="tab" onclick="show('screens')">Screens</div>
+  <div class="tab" onclick="show('userflow')">User flow</div>
+  <div class="tab" onclick="show('tech')">Tech stack</div>
+  <div class="tab" onclick="show('monetise')">Monetisation</div>
+  <div class="tab" onclick="show('metrics')">North-star metrics</div>
+</div>
+
+<!-- VALUE PROP -->
+<div id="panel-value" class="panel active">
+  <p class="section-label">What FlockFare is</p>
+  <div class="card accent-lime" style="background:#0B0B0F;border:none;margin-bottom:1rem">
+    <p style="font-size:20px;font-weight:500;color:#F6F3EC;line-height:1.4">"A push notification that says <span style="color:#D8FF3C">buy it in the next 90 minutes</span>."</p>
+  </div>
+  <div class="card-row">
+    <div class="card accent-lime" style="flex:1;min-width:200px">
+      <h3>The problem</h3>
+      <p>Flight prices change hundreds of times a day. Mistake fares last 90 minutes. Flash sales aren't advertised. Normal people miss them all — they only search when they're ready to book, not when the deal appears.</p>
+    </div>
+    <div class="card accent-violet" style="flex:1;min-width:200px">
+      <h3>The fix</h3>
+      <p>Penny (our AI puffin) watches prices 24/7 across all key Indian city-pairs and popular international routes. The moment something drops 40%+ below baseline, we push it to you. You decide in 90 min.</p>
+    </div>
+  </div>
+  <p class="section-label" style="margin-top:.5rem">Who we serve</p>
+  <div class="card-row">
+    <div class="card" style="flex:1;min-width:160px">
+      <div style="font-size:22px;margin-bottom:6px">🎒</div>
+      <h3>Budget travellers</h3>
+      <p>Know where they want to go, hate paying full price. Flexible on dates. Will book same-day for ₹8k BOM→BKK.</p>
+    </div>
+    <div class="card" style="flex:1;min-width:160px">
+      <div style="font-size:22px;margin-bottom:6px">💼</div>
+      <h3>Frequent flyers</h3>
+      <p>Already booking 10+ trips/year. Want to catch business-class drops or upgrade opportunities.</p>
+    </div>
+    <div class="card" style="flex:1;min-width:160px">
+      <div style="font-size:22px;margin-bottom:6px">👨‍👩‍👧</div>
+      <h3>Family planners</h3>
+      <p>Saving for one big trip. Even ₹5k saving per ticket is ₹20k total. Will subscribe to Pro for the family routes.</p>
+    </div>
+  </div>
+  <p class="section-label" style="margin-top:.5rem">Core value promises</p>
+  <div class="card">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:10px;align-items:center"><span class="tag tag-lime">Speed</span><span style="font-size:13px;color:var(--color-text-secondary)">Alert in &lt;5 min of price drop — before the fare sells out</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="tag tag-violet">Curation</span><span style="font-size:13px;color:var(--color-text-secondary)">Hand-picked + AI-verified — no noise, only real deals</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="tag tag-coral">Transparency</span><span style="font-size:13px;color:var(--color-text-secondary)">Show the baseline price, the % drop, and link straight to Google Flights</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="tag tag-sun">Free tier</span><span style="font-size:13px;color:var(--color-text-secondary)">₹0 to join — no credit card, no paywall to see live deals</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENS -->
+<div id="panel-screens" class="panel">
+  <p class="section-label">All screens / pages</p>
+  <div class="screen-grid">
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare homepage in detail')">
+      <div class="screen-top" style="background:#0B0B0F">🏠</div>
+      <div class="screen-info"><div class="screen-name">Homepage</div><div class="screen-desc">Hero + live deals + stats bar</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare deals feed page')">
+      <div class="screen-top" style="background:#EFE6FF">✈️</div>
+      <div class="screen-info"><div class="screen-name">Deals feed</div><div class="screen-desc">Filterable card grid of all active deals</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare deal detail page')">
+      <div class="screen-top" style="background:#F3FFC7">📊</div>
+      <div class="screen-info"><div class="screen-name">Deal detail</div><div class="screen-desc">Price history chart + book CTA</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare onboarding / signup flow')">
+      <div class="screen-top" style="background:#FFE5ED">👋</div>
+      <div class="screen-info"><div class="screen-name">Onboarding</div><div class="screen-desc">3-step: airports → routes → alerts</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare alert preferences page')">
+      <div class="screen-top" style="background:#EFE6FF">🔔</div>
+      <div class="screen-info"><div class="screen-name">Alert prefs</div><div class="screen-desc">Home airports, watched routes, threshold</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare price history / deal detail chart')">
+      <div class="screen-top" style="background:#F3FFC7">📈</div>
+      <div class="screen-info"><div class="screen-name">Price history</div><div class="screen-desc">30-day fare chart per route</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare profile / account page')">
+      <div class="screen-top" style="background:#FFF6D6">👤</div>
+      <div class="screen-info"><div class="screen-name">Profile</div><div class="screen-desc">Saved deals, alert history, settings</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare upgrade to Pro page')">
+      <div class="screen-top" style="background:#0B0B0F">⚡</div>
+      <div class="screen-info"><div class="screen-name">Pro upgrade</div><div class="screen-desc">Pricing, feature comparison, payment</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare 404 error page with Penny the puffin')">
+      <div class="screen-top" style="background:#FFE5ED">😵</div>
+      <div class="screen-info"><div class="screen-name">404 / error</div><div class="screen-desc">Penny confused — dead end page</div></div>
+    </div>
+    <div class="screen-card" onclick="sendPrompt('Design the FlockFare push notification and email alert template')">
+      <div class="screen-top" style="background:#EFE6FF">📱</div>
+      <div class="screen-info"><div class="screen-name">Push / email</div><div class="screen-desc">Alert templates for deal notifications</div></div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--color-text-tertiary);margin-top:.75rem">Tap any screen to ask Claude to design it in detail.</p>
+</div>
+
+<!-- USER FLOW -->
+<div id="panel-userflow" class="panel">
+  <p class="section-label">End-to-end user journey</p>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h3>Discovery</h3><p>User sees a deal tweet / Instagram reel / word of mouth. Lands on homepage. Sees the live deals feed and the stats bar (40–90% off, ₹0 to join).</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h3>Sign up (email or Google)</h3><p>One field — just email. No credit card. Confirms email. Penny waves hello. <span class="tag tag-lime" style="font-size:11px">30 sec</span></p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h3>Onboarding — 3 quick questions</h3><p><b style="font-weight:500">Q1:</b> What's your home airport? (BOM, DEL, BLR…) — <b style="font-weight:500">Q2:</b> Any specific destinations? — <b style="font-weight:500">Q3:</b> Alert threshold: 30% / 50% / 70%+ off?</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div class="step-body"><h3>First deal alert (within hours)</h3><p>Push notification hits phone + email. Card shows route, price, % drop, how long left. One tap → Google Flights. <span class="tag tag-coral" style="font-size:11px">The "wow" moment</span></p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <div class="step-body"><h3>Habit loop</h3><p>User checks the deals feed 2–3× a week. Saves deals they like. Shares good ones. Invites friends via referral link.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">6</div>
+      <div class="step-body"><h3>Upgrade to Pro (optional)</h3><p>After catching a good deal, sees Pro upsell: unlimited custom routes, 48h early alerts, hotel drops, no ads. ₹99/month or ₹799/year.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">7</div>
+      <div class="step-body"><h3>Retention</h3><p>Weekly "best of the flock" email digest. Monthly "biggest saves" leaderboard. Penny celebrates when you book a deal. Social share card generated post-booking.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- TECH STACK -->
+<div id="panel-tech" class="panel">
+  <p class="section-label">Recommended tech stack</p>
+  <div class="card-row">
+    <div class="card accent-lime" style="flex:1;min-width:200px">
+      <h3>Frontend</h3>
+      <div class="stack" style="margin-top:.5rem">
+        <div class="stack-row"><span class="key">Framework</span><span class="val">Next.js 14 (App Router)</span></div>
+        <div class="stack-row"><span class="key">Styling</span><span class="val">Tailwind + FF tokens</span></div>
+        <div class="stack-row"><span class="key">Charts</span><span class="val">Recharts / Tremor</span></div>
+        <div class="stack-row"><span class="key">Auth UI</span><span class="val">Clerk or NextAuth</span></div>
+        <div class="stack-row"><span class="key">PWA</span><span class="val">next-pwa (existing assets ready)</span></div>
+      </div>
+    </div>
+    <div class="card accent-violet" style="flex:1;min-width:200px">
+      <h3>Backend</h3>
+      <div class="stack" style="margin-top:.5rem">
+        <div class="stack-row"><span class="key">API</span><span class="val">Next.js Route Handlers</span></div>
+        <div class="stack-row"><span class="key">DB</span><span class="val">Supabase (Postgres)</span></div>
+        <div class="stack-row"><span class="key">Queue</span><span class="val">Supabase Edge Functions</span></div>
+        <div class="stack-row"><span class="key">Push</span><span class="val">Firebase FCM / web push</span></div>
+        <div class="stack-row"><span class="key">Email</span><span class="val">Resend + React Email</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-row">
+    <div class="card accent-coral" style="flex:1;min-width:200px">
+      <h3>Price data pipeline</h3>
+      <div class="stack" style="margin-top:.5rem">
+        <div class="stack-row"><span class="key">Source</span><span class="val">Skyscanner / Kiwi API</span></div>
+        <div class="stack-row"><span class="key">Scrape fallback</span><span class="val">Playwright (serverless)</span></div>
+        <div class="stack-row"><span class="key">Baseline calc</span><span class="val">30-day rolling avg (Postgres)</span></div>
+        <div class="stack-row"><span class="key">Cron</span><span class="val">Vercel Cron / pg_cron</span></div>
+        <div class="stack-row"><span class="key">Deal detect</span><span class="val">Threshold rule + GPT-4o check</span></div>
+      </div>
+    </div>
+    <div class="card accent-sun" style="flex:1;min-width:200px">
+      <h3>Payments & infra</h3>
+      <div class="stack" style="margin-top:.5rem">
+        <div class="stack-row"><span class="key">Payments</span><span class="val">Razorpay (INR-first)</span></div>
+        <div class="stack-row"><span class="key">Host</span><span class="val">Vercel (frontend + API)</span></div>
+        <div class="stack-row"><span class="key">Analytics</span><span class="val">PostHog (self-host option)</span></div>
+        <div class="stack-row"><span class="key">Error</span><span class="val">Sentry</span></div>
+        <div class="stack-row"><span class="key">CDN/assets</span><span class="val">Cloudflare R2</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MONETISATION -->
+<div id="panel-monetise" class="panel">
+  <p class="section-label">Monetisation model</p>
+  <div class="card-row">
+    <div class="card" style="flex:1;min-width:200px;border:0.5px solid var(--color-border-tertiary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <h3>Free flock</h3>
+        <span class="badge badge-free">Free forever</span>
+      </div>
+      <div class="stack">
+        <div class="stack-row"><span class="key">Deals feed</span><span class="val" style="color:#6D28FF">✓</span></div>
+        <div class="stack-row"><span class="key">Alert delay</span><span class="val">~4h after Pro</span></div>
+        <div class="stack-row"><span class="key">Home airports</span><span class="val">1 airport</span></div>
+        <div class="stack-row"><span class="key">Custom routes</span><span class="val">3 routes</span></div>
+        <div class="stack-row"><span class="key">Hotel deals</span><span class="val">—</span></div>
+        <div class="stack-row"><span class="key">Price history</span><span class="val">7 days</span></div>
+      </div>
+    </div>
+    <div class="card" style="flex:1;min-width:200px;border:2px solid #D8FF3C">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <h3>Pro bird</h3>
+        <span class="badge badge-pro">₹99/mo</span>
+      </div>
+      <div class="stack">
+        <div class="stack-row"><span class="key">Deals feed</span><span class="val" style="color:#6D28FF">✓</span></div>
+        <div class="stack-row"><span class="key">Alert delay</span><span class="val" style="color:#00B775">Instant</span></div>
+        <div class="stack-row"><span class="key">Home airports</span><span class="val">Unlimited</span></div>
+        <div class="stack-row"><span class="key">Custom routes</span><span class="val">Unlimited</span></div>
+        <div class="stack-row"><span class="key">Hotel deals</span><span class="val" style="color:#6D28FF">✓</span></div>
+        <div class="stack-row"><span class="key">Price history</span><span class="val">90 days</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-tertiary);margin-top:.75rem">₹799/year · saves ₹389</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:.25rem">
+    <h3>Other revenue levers</h3>
+    <div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:8px">
+      <span class="tag tag-violet">Affiliate — Google Flights / booking links</span>
+      <span class="tag tag-gray">B2B — corporate travel alert API</span>
+      <span class="tag tag-gray">Sponsored deals (clearly labelled)</span>
+      <span class="tag tag-gray">Referral rewards program</span>
+    </div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div id="panel-metrics" class="panel">
+  <p class="section-label">North-star metrics (first 6 months)</p>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-val">5k</div><div class="metric-lbl">Email subscribers (month 1 target)</div></div>
+    <div class="metric"><div class="metric-val">&lt;5 min</div><div class="metric-lbl">Alert latency p95</div></div>
+    <div class="metric"><div class="metric-val">40%+</div><div class="metric-lbl">Weekly open rate on deal alerts</div></div>
+    <div class="metric"><div class="metric-val">3%</div><div class="metric-lbl">Free → Pro conversion</div></div>
+    <div class="metric"><div class="metric-val">60%</div><div class="metric-lbl">D30 retention</div></div>
+    <div class="metric"><div class="metric-val">₹20k</div><div class="metric-lbl">MRR by month 6</div></div>
+  </div>
+  <p class="section-label" style="margin-top:.25rem">Growth flywheel</p>
+  <div class="card">
+    <div class="flow-step">
+      <div class="step-num" style="background:#D8FF3C;color:#0B0B0F">→</div>
+      <div class="step-body"><h3>More users watch more routes</h3><p>Each user's saved routes expand Penny's monitoring coverage — creating data density no competitor can match.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num" style="background:#6D28FF;color:#fff">→</div>
+      <div class="step-body"><h3>Better baseline = better deals</h3><p>More historical data means tighter baselines, fewer false positives, higher trust from the flock.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num" style="background:#FF4E64;color:#fff">→</div>
+      <div class="step-body"><h3>Social proof drives referrals</h3><p>"I saved ₹22k on Singapore flights with FlockFare" is the best ad. Auto-generate share cards on every booking.</p></div>
+    </div>
+  </div>
+  <div class="penny">🐧</div>
+  <p style="text-align:center;font-size:13px;color:var(--color-text-tertiary)">Penny is watching the fares. You just need to build her a home.</p>
+</div>
+</div>
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>

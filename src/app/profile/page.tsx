@@ -131,15 +131,25 @@ type LegHistRow = {
   price_inr: number;
 };
 
+type WatchlistRow = {
+  id: string;
+  origin_code: string;
+  destination_code: string;
+  travel_month: string | null;
+  min_pct_off: number;
+  created_at: string;
+};
+
 export default async function ProfilePage() {
   const session = await auth();
   if (!session?.user?.email) redirect("/login?next=/profile");
 
   const email = session.user.email;
 
+  // eslint-disable-next-line react-hooks/purity
   const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [profileRes, prefsRes, savedRes, bookingsRes, dealsRes, tripsRes, mcDealsRes, alertsRes, legHistRes] =
+  const [profileRes, prefsRes, savedRes, bookingsRes, dealsRes, tripsRes, mcDealsRes, alertsRes, legHistRes, watchlistRes] =
     await Promise.all([
       db.from("user_profiles").select("*").eq("email", email).single(),
       db.from("notification_prefs").select("*").eq("email", email).single(),
@@ -156,6 +166,11 @@ export default async function ProfilePage() {
       db.from("multi_city_leg_history")
         .select("trip_slug,origin_code,leg,price_inr")
         .gte("fetched_at", ninetyDaysAgo),
+      db.from("user_watchlist")
+        .select("id, origin_code, destination_code, travel_month, min_pct_off, created_at")
+        .eq("user_email", email)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false }),
     ]);
 
   const profile = profileRes.data as ProfileRow | null;
@@ -167,6 +182,32 @@ export default async function ProfilePage() {
   const mcDeals = (mcDealsRes.data ?? []) as MultiCityDealRow[];
   const alerts = (alertsRes.data ?? []) as TripAlertRow[];
   const legHist = (legHistRes.data ?? []) as LegHistRow[];
+  const watchlist = (watchlistRes.data ?? []) as WatchlistRow[];
+
+  const watchlistPairs = Array.from(
+    new Set(watchlist.map((w) => `${w.origin_code}|${w.destination_code}`))
+  );
+  const latestByPair = new Map<string, { price: number; fetched_at: string }>();
+  await Promise.all(
+    watchlistPairs.map(async (key) => {
+      const [o, d] = key.split("|");
+      const { data: p } = await db
+        .from("price_history")
+        .select("price_inr, fetched_at")
+        .eq("origin_code", o)
+        .eq("destination_code", d)
+        .gte("fetched_at", ninetyDaysAgo)
+        .order("price_inr", { ascending: true })
+        .limit(1);
+      const row = p?.[0];
+      if (row) {
+        latestByPair.set(key, {
+          price: Number(row.price_inr),
+          fetched_at: row.fetched_at as string,
+        });
+      }
+    })
+  );
 
   const median = (xs: number[]): number | null => {
     if (xs.length === 0) return null;
@@ -287,6 +328,19 @@ export default async function ProfilePage() {
       updates: true,
       analytics: true,
     },
+    watchedRoutes: watchlist.map((w) => {
+      const p = latestByPair.get(`${w.origin_code}|${w.destination_code}`);
+      return {
+        id: w.id,
+        originCode: w.origin_code,
+        destCode: w.destination_code,
+        travelMonth: w.travel_month,
+        minPctOff: w.min_pct_off,
+        latestPriceInr: p?.price ?? null,
+        latestFetchedAt: p?.fetched_at ?? null,
+        createdAt: w.created_at,
+      };
+    }),
     trips: trips.map((t) => ({
       slug: t.slug,
       label: t.label,

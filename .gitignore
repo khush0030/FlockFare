@@ -43,3 +43,6 @@ __pycache__/
 
 # Google Cloud credentials
 FlockFare-GCloud.json
+
+.open-next
+.wrangler
