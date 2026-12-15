@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +13,24 @@ export const revalidate = 300;
 
 export function generateStaticParams() {
   return DESTINATIONS.map((d) => ({ destination: d.code }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ destination: string }>;
+}): Promise<Metadata> {
+  const { destination } = await params;
+  const dest = DESTINATIONS.find((d) => d.code === destination.toUpperCase());
+  if (!dest) return {};
+  const title = `Cheap Flights from India to ${dest.city}: Price History & Deals | FlockFare`;
+  const description = `Flight prices to ${dest.city}, ${dest.country} from Mumbai, Delhi, Bangalore and Indore. See 90-day fare history, the cheapest month to fly and live deals.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/deals/${dest.code}` },
+    openGraph: { title, description },
+  };
 }
 
 export default async function DestinationPage({

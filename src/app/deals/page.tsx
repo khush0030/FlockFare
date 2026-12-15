@@ -8,13 +8,14 @@ import { SearchWidget } from "@/components/SearchWidget";
 import { ORIGINS } from "@/config/watchlist";
 
 export const metadata: Metadata = {
-  title: "Live Deals — FlockFare",
+  title: "Live International Flight Deals from India | FlockFare",
   description:
-    "Browse live flight deals from Penny. Every deal links straight to Google Flights with verified prices.",
+    "Today's cheapest international fares from Mumbai, Delhi, Bangalore and Indore, compared against 90-day prices. Every deal links to Google Flights to book.",
+  alternates: { canonical: "/deals" },
   openGraph: {
-    title: "Live Deals — FlockFare",
+    title: "Live International Flight Deals from India | FlockFare",
     description:
-      "Browse live flight deals from Penny. Every deal links straight to Google Flights with verified prices.",
+      "Today's cheapest international fares from India, compared against 90-day prices.",
   },
 };
 

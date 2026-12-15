@@ -23,20 +23,20 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "FlockFare — deals, drops, departures.",
   description:
-    "Cheap flight and hotel alerts for the flock. Hand-picked mistake fares, flash sales, and price drops.",
+    "Cheap international flight alerts from India. Mistake fares, flash sales and price drops, tracked daily.",
   metadataBase: new URL("https://flockfare.com"),
   openGraph: {
     siteName: "FlockFare",
     title: "FlockFare — deals, drops, departures.",
     description:
-      "Cheap flight and hotel alerts for the flock. Hand-picked mistake fares, flash sales, and price drops.",
+      "Cheap international flight alerts from India. Mistake fares, flash sales and price drops, tracked daily.",
     type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "FlockFare — deals, drops, departures.",
-    description: "Cheap flight and hotel alerts for the flock.",
+    description: "Cheap international flight alerts from India.",
     images: ["/og-image.png"],
   },
   icons: {

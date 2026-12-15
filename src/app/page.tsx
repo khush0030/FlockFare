@@ -9,13 +9,14 @@ import { EmailCapture } from "@/components/email-capture";
 import { PennySvg } from "@/components/penny-svg";
 
 export const metadata: Metadata = {
-  title: "FlockFare — Cheap Flight & Hotel Deals for Your Flock",
+  title: "Cheap Flights from India: Fare Drop & Mistake Fare Alerts | FlockFare",
   description:
-    "Penny watches hundreds of fare databases and alerts you when mistake fares, flash sales, and price drops appear. Join for free.",
+    "FlockFare tracks international fares from Mumbai, Delhi, Bangalore and Indore every day and alerts you when prices drop 40%+ below normal. Free alerts on email and Telegram.",
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "FlockFare — Cheap Flight & Hotel Deals for Your Flock",
+    title: "Cheap Flights from India: Fare Drop & Mistake Fare Alerts | FlockFare",
     description:
-      "Penny watches hundreds of fare databases and alerts you when mistake fares, flash sales, and price drops appear. Join for free.",
+      "Daily fare tracking from Mumbai, Delhi, Bangalore and Indore. Get alerted when international fares drop 40%+ below normal.",
   },
 };
 
