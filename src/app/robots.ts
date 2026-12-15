@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/login", "/profile", "/preferences", "/onboarding", "/join"],
+        disallow: ["/api/", "/profile", "/preferences", "/onboarding", "/join"],
       },
     ],
     sitemap: "https://flockfare.com/sitemap.xml",
