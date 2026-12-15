@@ -5,7 +5,8 @@ import { Header } from "@/components/header";
 import { DealsFeed } from "@/components/deals-feed";
 import { TripFeed } from "@/components/trip-feed";
 import { SearchWidget } from "@/components/SearchWidget";
-import { ORIGINS } from "@/config/watchlist";
+import { ORIGINS, DESTINATIONS } from "@/config/watchlist";
+import { JsonLd, faqLd, DEALS_FAQ, FaqSection, DestinationLinks } from "@/components/seo-blocks";
 
 export const metadata: Metadata = {
   title: "Live International Flight Deals from India | FlockFare",
@@ -69,6 +70,13 @@ export default async function DealsPage() {
                 Every card is a real price drop, verified against 90 days of
                 history. Links go straight to Google Flights.
               </p>
+              <p className="feed-sub">
+                FlockFare tracks international fares from{" "}
+                {ORIGINS.map((o) => o.city).join(", ")} to {DESTINATIONS.length}{" "}
+                destinations every day. A fare shows up here only when it is 40% or
+                more below its 90-day median, so this page lists the cheapest flights
+                from India right now, not regular sale prices.
+              </p>
             </div>
             <div className="feed-live-badge">
               <span className="live-dot" />
@@ -126,6 +134,9 @@ export default async function DealsPage() {
           </p>
         </div>
       )}
+      <DestinationLinks />
+      <FaqSection faqs={DEALS_FAQ} />
+      <JsonLd data={faqLd(DEALS_FAQ)} />
     </main>
   );
 }

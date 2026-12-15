@@ -8,6 +8,7 @@ import { getPriceHistory } from "@/lib/supabase/price-history";
 import { DealCard } from "@/components/deal-card";
 import { PriceChart } from "@/components/price-chart";
 import { Header } from "@/components/header";
+import { JsonLd, faqLd, breadcrumbLd, destinationFaq, FaqSection, DestinationLinks } from "@/components/seo-blocks";
 
 export const revalidate = 300;
 
@@ -64,6 +65,14 @@ export default async function DestinationPage({
   return (
     <main id="main" className="flex-1">
       <Header />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Deals", path: "/deals" },
+          { name: dest.city, path: `/deals/${dest.code}` },
+        ])}
+      />
+      <JsonLd data={faqLd(destinationFaq(dest))} />
 
       <section className="max-w-[1200px] mx-auto px-6 py-12">
         {/* Breadcrumb */}
@@ -80,11 +89,27 @@ export default async function DestinationPage({
           <div>
             <p className="ff-eyebrow mb-2">{dest.region?.toUpperCase()}</p>
             <h1 className="text-[clamp(2rem,4vw,3.75rem)] font-display font-black tracking-tight leading-tight">
-              {dest.city}
+              Cheap flights to {dest.city}
             </h1>
             <p className="text-ffgray-500 mt-1">
               {dest.country} &middot; {dest.code}
             </p>
+            <p className="text-ffgray-500 mt-3 max-w-2xl">
+              Cheap flights from India to {dest.city}, {dest.country}. FlockFare
+              checks fares to {dest.code} from{" "}
+              {ORIGINS.map((o) => `${o.city} (${o.code})`).join(", ")} every day and
+              compares them with the 90-day median. Below you will find price
+              history per origin and any live deal at least 40% under normal.
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {ORIGINS.map((o) => (
+                <li key={o.code}>
+                  <Link href={`/price-history/${o.code}-${dest.code}`} className="text-violet">
+                    {o.city} to {dest.city} fare history
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
           {destDeals.length > 0 && (
             <div className="bg-coral text-white px-4 py-2 rounded-full font-mono font-bold text-sm">
@@ -150,25 +175,10 @@ export default async function DestinationPage({
             </p>
           </div>
         )}
-
-        {/* All destinations grid */}
-        <div className="mt-16 pt-10 border-t-4 border-ink/10">
-          <h3 className="font-display font-black text-lg mb-4">
-            Other destinations
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {DESTINATIONS.filter((d) => d.code !== dest.code).map((d) => (
-              <Link
-                key={d.code}
-                href={`/deals/${d.code}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono font-bold text-[11px] tracking-[0.15em] uppercase border-2 border-ink bg-paper text-ink hover:bg-violet-tint no-underline transition-colors"
-              >
-                {d.code}
-              </Link>
-            ))}
-          </div>
-        </div>
       </section>
+
+      <DestinationLinks title="Other destinations we track from India" excludeCode={dest.code} />
+      <FaqSection faqs={destinationFaq(dest)} title={`Flights to ${dest.city}: FAQ`} />
     </main>
   );
 }

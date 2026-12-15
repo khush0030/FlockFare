@@ -7,6 +7,7 @@ import { HomeDeals } from "@/components/home-deals";
 import { SearchWidget } from "@/components/SearchWidget";
 import { EmailCapture } from "@/components/email-capture";
 import { PennySvg } from "@/components/penny-svg";
+import { JsonLd, organizationLd, websiteLd, DestinationLinks } from "@/components/seo-blocks";
 
 export const metadata: Metadata = {
   title: "Cheap Flights from India: Fare Drop & Mistake Fare Alerts | FlockFare",
@@ -137,6 +138,8 @@ export default async function Home() {
 
   return (
     <main id="main">
+      <JsonLd data={organizationLd} />
+      <JsonLd data={websiteLd} />
       <Header activePage="home" />
 
       {/* ── HERO ─────────────────────────────────────────── */}
@@ -440,6 +443,9 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ── DESTINATIONS (crawlable links) ───────────────── */}
+      <DestinationLinks title="Cheap international flights from India, by destination" />
+
       {/* ── FOOTER ───────────────────────────────────────── */}
       <footer className="ff-footer">
         <div className="footer-inner">
@@ -452,27 +458,35 @@ export default async function Home() {
             </div>
             <div className="footer-links">
               <div className="footer-col">
-                <h4>Product</h4>
+                <h3>Product</h3>
                 <Link href="/deals">Live deals</Link>
                 <a href="#how">How it works</a>
                 <a href="#join">Pro plan</a>
                 <Link href="/deals">Price history</Link>
               </div>
               <div className="footer-col">
-                <h4>Company</h4>
+                <h3>Destinations</h3>
+                {DESTINATIONS.map((d) => (
+                  <Link key={d.code} href={`/deals/${d.code}`}>
+                    {d.city}
+                  </Link>
+                ))}
+              </div>
+              <div className="footer-col">
+                <h3>Company</h3>
                 <a href="#">About</a>
                 <a href="#">Blog</a>
                 <a href="#">Careers</a>
                 <a href="#">Contact</a>
               </div>
               <div className="footer-col">
-                <h4>Legal</h4>
+                <h3>Legal</h3>
                 <a href="#">Privacy</a>
                 <a href="#">Terms</a>
                 <a href="#">Cookie policy</a>
               </div>
               <div className="footer-col">
-                <h4>Follow</h4>
+                <h3>Follow</h3>
                 <a href="#">Twitter / X</a>
                 <a href="#">Instagram</a>
                 <a href="#">Telegram</a>

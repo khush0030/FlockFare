@@ -931,6 +931,7 @@ h1, h2, h3, h4 {
   gap: 40px;
   flex-wrap: wrap;
 }
+.footer-col h3,
 .footer-col h4 {
   font-family: var(--font-mono);
   font-size: 11px;
